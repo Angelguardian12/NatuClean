@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Categorías - NatuClean</title>
+    <link rel="stylesheet" href="../../public/css/style.css">
+    <script src="../../public/components/h&f.js"></script>
+    <style>
+        .categorias-container {
+            padding: 40px 0;
+        }
+        
+        .categorias-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .categorias-title {
+            color: #4CAF50;
+            margin: 0;
+        }
+        
+        .btn-add {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-add:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-add i {
+            font-size: 20px;
+        }
+        
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .btn-search {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .btn-search:hover {
+            background-color: #45a049;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .categorias-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .categorias-table th {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        .categorias-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .categorias-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .categorias-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+        
+        .badge-danger {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        
+        .btn-action {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-edit {
+            background-color: #5bc0de;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background-color: #46b8da;
+        }
+        
+        .btn-delete {
+            background-color: #d9534f;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c9302c;
+        }
+        
+        .btn-status {
+            background-color: #f0ad4e;
+            color: white;
+        }
+        
+        .btn-status:hover {
+            background-color: #ec971f;
+        }
+        
+        /* Estilos para la paginación */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .pagination-button {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .pagination-button:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .pagination-button.active {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        
+        .pagination-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        /* Estilos para los modales */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            margin: 0;
+            color: #4CAF50;
+        }
+        
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .btn-cancel {
+            padding: 12px 25px;
+            background-color: #f0f0f0;
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-cancel:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .btn-submit {
+            padding: 12px 25px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background-color: #45a049;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+        }
+        
+        .alert-danger {
+            background-color: #f2dede;
+            color: #a94442;
+            border: 1px solid #ebccd1;
+        }
+        
+        /* Estilos para el modal de confirmación */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1100;
+        }
+        
+        .confirm-content {
+            background-color: white;
+            margin: 100px auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        
+        .confirm-message {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+        
+        .confirm-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .btn-confirm {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .btn-confirm-yes {
+            background-color: #d9534f;
+            color: white;
+        }
+        
+        .btn-confirm-no {
+            background-color: #5bc0de;
+            color: white;
+        }
+        
+        /* Estilos para usuarios no autenticados */
+        .unauthorized {
+            text-align: center;
+            padding: 50px 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 50px auto;
+            max-width: 600px;
+        }
+        
+        .unauthorized h2 {
+            color: #d9534f;
+            margin-bottom: 20px;
+        }
+        
+        .unauthorized p {
+            margin-bottom: 30px;
+            color: #666;
+            font-size: 18px;
+        }
+        
+        .btn-login {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-login:hover {
+            background-color: #45a049;
+        }
+        
+        /* Estilos para dispositivos móviles */
+        @media (max-width: 768px) {
+            .categorias-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .search-container {
+                flex-direction: column;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn-cancel, .btn-submit {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+
+    <main class="container categorias-container" id="main-content">
+        <!-- El contenido se cargará dinámicamente según el estado de autenticación -->
+    </main>
+
+    <div id="footer"></div>
+
+    <!-- Modal para agregar/editar categoría -->
+    <div id="categoria-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="categoria-modal-title">Agregar Categoría</h2>
+                <span class="close-modal" id="close-categoria-modal">&times;</span>
+            </div>
+            
+            <div id="alert-success-modal" class="alert alert-success"></div>
+            <div id="alert-danger-modal" class="alert alert-danger"></div>
+            
+            <form id="categoria-form">
+                <input type="hidden" id="categoria_id" name="categoria_id" value="">
+                
+                <div class="form-group">
+                    <label for="nombre">Nombre de la Categoría</label>
+                    <input type="text" id="nombre" name="nombre" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancel-categoria">Cancelar</button>
+                    <button type="submit" class="btn-submit">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div id="confirm-modal" class="confirm-modal">
+        <div class="confirm-content">
+            <p id="confirm-message" class="confirm-message">¿Está seguro de realizar esta acción?</p>
+            <div class="confirm-buttons">
+                <button id="confirm-yes" class="btn-confirm btn-confirm-yes">Sí</button>
+                <button id="confirm-no" class="btn-confirm btn-confirm-no">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables globales
+            let usuarioLogueado = false;
+            let esAdmin = false;
+            let categorias = [];
+            let paginaActual = 1;
+            let categoriasPorPagina = 10;
+            let totalPaginas = 0;
+            let categoriaIdAEliminar = null;
+            let categoriaIdACambiarEstado = null;
+            let accionCategoria = 'crear'; // 'crear' o 'editar'
+            
+            // Elementos del DOM
+            const mainContent = document.getElementById('main-content');
+            const authButtons = document.getElementById('auth-buttons');
+            const categoriaModal = document.getElementById('categoria-modal');
+            const closeCategoriaModal = document.getElementById('close-categoria-modal');
+            const categoriaForm = document.getElementById('categoria-form');
+            const cancelCategoria = document.getElementById('cancel-categoria');
+            const categoriaModalTitle = document.getElementById('categoria-modal-title');
+            const confirmModal = document.getElementById('confirm-modal');
+            const confirmMessage = document.getElementById('confirm-message');
+            const confirmYes = document.getElementById('confirm-yes');
+            const confirmNo = document.getElementById('confirm-no');
+            const alertSuccessModal = document.getElementById('alert-success-modal');
+            const alertDangerModal = document.getElementById('alert-danger-modal');
+            
+            // Verificar si el usuario está logueado
+            function verificarSesion() {
+                fetch('../controller/c_usuarios.php?action=check_session')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        usuarioLogueado = true;
+                        esAdmin = data.tipo_usuario === 'admin';
+                        const nombreCompleto = `${data.nombre} ${data.apellido}`;
+                        
+                        // Actualizar botones de autenticación
+                        if (esAdmin) {
+                            authButtons.innerHTML = `
+                                <span class="user-welcome">Hola, ${nombreCompleto}</span>
+                                <a href="v_admin.html" class="btn-admin">Dashboard Admin</a>
+                                <a href="v_perfil.html" class="btn-profile">Mi Perfil</a>
+                                <a href="#" id="btn-logout" class="btn-logout">Cerrar Sesión</a>
+                            `;
+                        } else {
+                            authButtons.innerHTML = `
+                                <span class="user-welcome">Hola, ${nombreCompleto}</span>
+                                <a href="v_carrito.html" class="btn-cart">Mi Carrito</a>
+                                <a href="v_perfil.html" class="btn-profile">Mi Perfil</a>
+                                <a href="#" id="btn-logout" class="btn-logout">Cerrar Sesión</a>
+                            `;
+                        }
+                        
+                        // Agregar evento para cerrar sesión
+                        document.getElementById('btn-logout').addEventListener('click', function(e) {
+                            e.preventDefault();
+                            cerrarSesion();
+                        });
+                        
+                        // Verificar si es administrador
+                        if (esAdmin) {
+                            cargarContenidoAdmin();
+                        } else {
+                            mostrarNoAutorizado();
+                        }
+                    } else {
+                        mostrarNoAutenticado();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al verificar sesión:', error);
+                    mostrarNoAutenticado();
+                });
+            }
+            
+            // Cerrar sesión
+            function cerrarSesion() {
+                fetch('../controller/c_usuarios.php?action=logout')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = '../index.html';
+                    }
+                })
+                .catch(error => console.error('Error al cerrar sesión:', error));
+            }
+            
+            // Mostrar mensaje de no autenticado
+            function mostrarNoAutenticado() {
+                mainContent.innerHTML = `
+                    <div class="unauthorized">
+                        <h2>Acceso Restringido</h2>
+                        <p>Debe iniciar sesión para acceder a esta página.</p>
+                        <a href="../auth/v_login.html" class="btn-login">Iniciar Sesión</a>
+                    </div>
+                `;
+            }
+            
+            // Mostrar mensaje de no autorizado
+            function mostrarNoAutorizado() {
+                mainContent.innerHTML = `
+                    <div class="unauthorized">
+                        <h2>Acceso Denegado</h2>
+                        <p>No tiene permisos para acceder a esta sección. Esta área es exclusiva para administradores.</p>
+                        <a href="../index.html" class="btn-login">Volver al Inicio</a>
+                    </div>
+                `;
+            }
+            
+            // Cargar contenido para administradores
+            function cargarContenidoAdmin() {
+                mainContent.innerHTML = `
+                    <div class="categorias-header">
+                        <h1 class="categorias-title">Gestión de Categorías</h1>
+                        <button id="btn-add-categoria" class="btn-add">
+                            <i>+</i> Agregar Categoría
+                        </button>
+                    </div>
+                    
+                    <div class="search-container">
+                        <input type="text" id="search-input" class="search-input" placeholder="Buscar categoría...">
+                        <button id="btn-search" class="btn-search">Buscar</button>
+                    </div>
+                    
+                    <div id="alert-success" class="alert alert-success"></div>
+                    <div id="alert-danger" class="alert alert-danger"></div>
+                    
+                    <div class="table-container">
+                        <table class="categorias-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Descripción</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categorias-tbody">
+                                <!-- Las categorías se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="pagination" id="pagination">
+                        <!-- La paginación se generará dinámicamente -->
+                    </div>
+                `;
+                
+                // Agregar eventos
+                document.getElementById('btn-add-categoria').addEventListener('click', mostrarModalAgregarCategoria);
+                document.getElementById('btn-search').addEventListener('click', buscarCategorias);
+                document.getElementById('search-input').addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        buscarCategorias();
+                    }
+                });
+                
+                // Cargar categorías
+                cargarCategorias();
+            }
+            
+            // Cargar categorías
+            function cargarCategorias() {
+                const tbody = document.getElementById('categorias-tbody');
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Cargando categorías...</td></tr>';
+                
+                fetch('../controller/c_categorias.php?action=get_all')
+                .then(response => response.json())
+                .then(data => {
+                    categorias = data;
+                    mostrarCategorias();
+                })
+                .catch(error => {
+                    console.error('Error al cargar categorías:', error);
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Error al cargar categorías</td></tr>';
+                });
+            }
+            
+            // Mostrar categorías con paginación
+            function mostrarCategorias() {
+                const tbody = document.getElementById('categorias-tbody');
+                const paginationContainer = document.getElementById('pagination');
+                
+                // Calcular total de páginas
+                totalPaginas = Math.ceil(categorias.length / categoriasPorPagina);
+                
+                // Si no hay categorías
+                if (categorias.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No hay categorías registradas</td></tr>';
+                    paginationContainer.innerHTML = '';
+                    return;
+                }
+                
+                // Calcular índices para la página actual
+                const inicio = (paginaActual - 1) * categoriasPorPagina;
+                const fin = Math.min(inicio + categoriasPorPagina, categorias.length);
+                const categoriasPagina = categorias.slice(inicio, fin);
+                
+                // Limpiar tabla
+                tbody.innerHTML = '';
+                
+                // Mostrar categorías de la página actual
+                categoriasPagina.forEach(categoria => {
+                    const tr = document.createElement('tr');
+                    
+                    // Determinar la clase del badge según el estado
+                    const estadoBadgeClass = categoria.activo == 1 ? 'badge-success' : 'badge-danger';
+                    const estadoTexto = categoria.activo == 1 ? 'Activo' : 'Inactivo';
+                    
+                    // Determinar el texto del botón de cambio de estado
+                    const estadoBotonTexto = categoria.activo == 1 ? 'Desactivar' : 'Activar';
+                    
+                    tr.innerHTML = `
+                        <td>${categoria.id}</td>
+                        <td>${categoria.nombre}</td>
+                        <td>${categoria.descripcion || '-'}</td>
+                        <td>
+                            <span class="badge ${estadoBadgeClass}">${estadoTexto}</span>
+                        </td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="editarCategoria(${categoria.id})">Editar</button>
+                            <button class="btn-action btn-status" onclick="confirmarCambiarEstado(${categoria.id})">${estadoBotonTexto}</button>
+                            <button class="btn-action btn-delete" onclick="confirmarEliminarCategoria(${categoria.id})">Eliminar</button>
+                        </td>
+                    `;
+                    
+                    tbody.appendChild(tr);
+                });
+                
+                // Generar paginación
+                generarPaginacion();
+            }
+            
+            // Generar paginación
+            function generarPaginacion() {
+                const paginationContainer = document.getElementById('pagination');
+                paginationContainer.innerHTML = '';
+                
+                // Botón anterior
+                const btnAnterior = document.createElement('button');
+                btnAnterior.classList.add('pagination-button');
+                btnAnterior.textContent = 'Anterior';
+                btnAnterior.disabled = paginaActual === 1;
+                btnAnterior.addEventListener('click', () => {
+                    if (paginaActual > 1) {
+                        paginaActual--;
+                        mostrarCategorias();
+                    }
+                });
+                paginationContainer.appendChild(btnAnterior);
+                
+                // Botones de páginas
+                const maxPaginas = 5; // Máximo de botones de página a mostrar
+                let inicio = Math.max(1, paginaActual - Math.floor(maxPaginas / 2));
+                let fin = Math.min(totalPaginas, inicio + maxPaginas - 1);
+                
+                // Ajustar inicio si fin está en el límite
+                if (fin === totalPaginas) {
+                    inicio = Math.max(1, fin - maxPaginas + 1);
+                }
+                
+                for (let i = inicio; i <= fin; i++) {
+                    const btnPagina = document.createElement('button');
+                    btnPagina.classList.add('pagination-button');
+                    if (i === paginaActual) {
+                        btnPagina.classList.add('active');
+                    }
+                    btnPagina.textContent = i;
+                    btnPagina.addEventListener('click', () => {
+                        paginaActual = i;
+                        mostrarCategorias();
+                    });
+                    paginationContainer.appendChild(btnPagina);
+                }
+                
+                // Botón siguiente
+                const btnSiguiente = document.createElement('button');
+                btnSiguiente.classList.add('pagination-button');
+                btnSiguiente.textContent = 'Siguiente';
+                btnSiguiente.disabled = paginaActual === totalPaginas;
+                btnSiguiente.addEventListener('click', () => {
+                    if (paginaActual < totalPaginas) {
+                        paginaActual++;
+                        mostrarCategorias();
+                    }
+                });
+                paginationContainer.appendChild(btnSiguiente);
+            }
+            
+            // Buscar categorías
+            function buscarCategorias() {
+                const searchInput = document.getElementById('search-input');
+                const searchTerm = searchInput.value.trim().toLowerCase();
+                
+                if (searchTerm === '') {
+                    cargarCategorias();
+                    return;
+                }
+                
+                // Filtrar categorías por término de búsqueda
+                const categoriasFiltradas = categorias.filter(categoria => 
+                    categoria.nombre.toLowerCase().includes(searchTerm) ||
+                    (categoria.descripcion && categoria.descripcion.toLowerCase().includes(searchTerm))
+                );
+                
+                // Actualizar lista de categorías y mostrar resultados
+                categorias = categoriasFiltradas;
+                paginaActual = 1;
+                mostrarCategorias();
+            }
+            
+            // Mostrar modal para agregar categoría
+            function mostrarModalAgregarCategoria() {
+                accionCategoria = 'crear';
+                categoriaModalTitle.textContent = 'Agregar Categoría';
+                categoriaForm.reset();
+                document.getElementById('categoria_id').value = '';
+                
+                // Ocultar alertas
+                alertSuccessModal.style.display = 'none';
+                alertDangerModal.style.display = 'none';
+                
+                categoriaModal.style.display = 'block';
+            }
+            
+            // Editar categoría
+            window.editarCategoria = function(id) {
+                accionCategoria = 'editar';
+                categoriaModalTitle.textContent = 'Editar Categoría';
+                
+                // Ocultar alertas
+                alertSuccessModal.style.display = 'none';
+                alertDangerModal.style.display = 'none';
+                
+                // Buscar categoría por ID
+                const categoria = categorias.find(c => c.id == id);
+                if (!categoria) return;
+                
+                // Llenar formulario con datos de la categoría
+                document.getElementById('categoria_id').value = categoria.id;
+                document.getElementById('nombre').value = categoria.nombre;
+                document.getElementById('descripcion').value = categoria.descripcion || '';
+                
+                categoriaModal.style.display = 'block';
+            };
+            
+            // Confirmar eliminar categoría
+            window.confirmarEliminarCategoria = function(id) {
+                categoriaIdAEliminar = id;
+                confirmMessage.textContent = '¿Está seguro de eliminar esta categoría? Esta acción no se puede deshacer.';
+                confirmModal.style.display = 'block';
+                
+                // Configurar botones de confirmación
+                confirmYes.onclick = eliminarCategoria;
+                confirmNo.onclick = function() {
+                    confirmModal.style.display = 'none';
+                };
+            };
+            
+            // Eliminar categoría
+            function eliminarCategoria() {
+                if (!categoriaIdAEliminar) return;
+                
+                fetch(`../controller/c_categorias.php?action=delete&id=${categoriaIdAEliminar}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    confirmModal.style.display = 'none';
+                    
+                    const alertSuccess = document.getElementById('alert-success');
+                    const alertDanger = document.getElementById('alert-danger');
+                    
+                    // Ocultar alertas previas
+                    alertSuccess.style.display = 'none';
+                    alertDanger.style.display = 'none';
+                    
+                    if (data.success) {
+                        // Mostrar mensaje de éxito
+                        alertSuccess.textContent = data.success;
+                        alertSuccess.style.display = 'block';
+                        
+                        // Recargar categorías
+                        cargarCategorias();
+                    } else if (data.error) {
+                        // Mostrar mensaje de error
+                        alertDanger.textContent = data.error;
+                        alertDanger.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    confirmModal.style.display = 'none';
+                    
+                    const alertDanger = document.getElementById('alert-danger');
+                    alertDanger.textContent = 'Error al procesar la solicitud. Inténtelo de nuevo.';
+                    alertDanger.style.display = 'block';
+                });
+            }
+            
+            // Confirmar cambiar estado de categoría
+            window.confirmarCambiarEstado = function(id) {
+                categoriaIdACambiarEstado = id;
+                const categoria = categorias.find(c => c.id == id);
+                if (!categoria) return;
+                
+                const accion = categoria.activo == 1 ? 'desactivar' : 'activar';
+                confirmMessage.textContent = `¿Está seguro de ${accion} esta categoría?`;
+                confirmModal.style.display = 'block';
+                
+                // Configurar botones de confirmación
+                confirmYes.onclick = cambiarEstadoCategoria;
+                confirmNo.onclick = function() {
+                    confirmModal.style.display = 'none';
+                };
+            };
+            
+            // Cambiar estado de categoría
+            function cambiarEstadoCategoria() {
+                if (!categoriaIdACambiarEstado) return;
+                
+                fetch(`../controller/c_categorias.php?action=change_status&id=${categoriaIdACambiarEstado}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    confirmModal.style.display = 'none';
+                    
+                    const alertSuccess = document.getElementById('alert-success');
+                    const alertDanger = document.getElementById('alert-danger');
+                    
+                    // Ocultar alertas previas
+                    alertSuccess.style.display = 'none';
+                    alertDanger.style.display = 'none';
+                    
+                    if (data.success) {
+                        // Mostrar mensaje de éxito
+                        alertSuccess.textContent = data.success;
+                        alertSuccess.style.display = 'block';
+                        
+                        // Recargar categorías
+                        cargarCategorias();
+                    } else if (data.error) {
+                        // Mostrar mensaje de error
+                        alertDanger.textContent = data.error;
+                        alertDanger.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    confirmModal.style.display = 'none';
+                    
+                    const alertDanger = document.getElementById('alert-danger');
+                    alertDanger.textContent = 'Error al procesar la solicitud. Inténtelo de nuevo.';
+                    alertDanger.style.display = 'block';
+                });
+            }
+            
+            // Manejar envío del formulario de categoría
+            categoriaForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Ocultar alertas previas
+                alertSuccessModal.style.display = 'none';
+                alertDangerModal.style.display = 'none';
+                
+                // Obtener datos del formulario
+                const formData = new FormData(e.target);
+                
+                // Determinar la acción (crear o editar)
+                const action = accionCategoria === 'crear' ? 'create' : 'update';
+                
+                // Enviar petición al servidor
+                fetch(`../controller/c_categorias.php?action=${action}`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Mostrar mensaje de éxito
+                        alertSuccessModal.textContent = data.success;
+                        alertSuccessModal.style.display = 'block';
+                        
+                        // Recargar categorías después de un breve retraso
+                        setTimeout(() => {
+                            categoriaModal.style.display = 'none';
+                            cargarCategorias();
+                        }, 1500);
+                    } else if (data.error) {
+                        // Mostrar mensaje de error
+                        alertDangerModal.textContent = data.error;
+                        alertDangerModal.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alertDangerModal.textContent = 'Error al procesar la solicitud. Inténtelo de nuevo.';
+                    alertDangerModal.style.display = 'block';
+                });
+            });
+            
+            // Cerrar modal de categoría
+            closeCategoriaModal.addEventListener('click', function() {
+                categoriaModal.style.display = 'none';
+            });
+            
+            // Cancelar formulario de categoría
+            cancelCategoria.addEventListener('click', function() {
+                categoriaModal.style.display = 'none';
+            });
+            
+            // Cerrar modales al hacer clic fuera de ellos
+            window.addEventListener('click', function(event) {
+                if (event.target === categoriaModal) {
+                    categoriaModal.style.display = 'none';
+                }
+                if (event.target === confirmModal) {
+                    confirmModal.style.display = 'none';
+                }
+            });
+            
+            // Inicialización
+            verificarSesion();
+        });
+    </script>
+</body>
+</html>

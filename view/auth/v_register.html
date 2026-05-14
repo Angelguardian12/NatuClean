@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - NatuClean</title>
+    <link rel="stylesheet" href="../../public/css/style.css">
+    <script src="../../public/components/h&f.js"></script>
+    <style>
+        .register-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .register-container h2 {
+            text-align: center;
+            color: #4CAF50;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        
+        .btn-register-form {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-register-form:hover {
+            background-color: #45a049;
+        }
+        
+        .register-links {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .register-links a {
+            color: #4CAF50;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        
+        .register-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+        }
+        
+        .alert-danger {
+            background-color: #f2dede;
+            color: #a94442;
+            border: 1px solid #ebccd1;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+
+    <main class="container">
+        <div class="register-container">
+            <h2>Crear Cuenta</h2>
+            
+            <div id="alert-success" class="alert alert-success"></div>
+            <div id="alert-danger" class="alert alert-danger"></div>
+            
+            <form id="register-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="apellido">Apellido</label>
+                        <input type="text" id="apellido" name="apellido" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Correo Electronico</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="username">Nombre de Usuario</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password">Confirmar Contraseña</label>
+                        <input type="password" id="confirm_password" name="confirm_password" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-register-form">Registrarse</button>
+            </form>
+            
+            <div class="register-links">
+                <a href="v_login.html">¿Ya tienes cuenta? Inicia Sesión</a>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('register-form');
+            const alertSuccess = document.getElementById('alert-success');
+            const alertDanger = document.getElementById('alert-danger');
+            
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Ocultar alertas previas
+                alertSuccess.style.display = 'none';
+                alertDanger.style.display = 'none';
+                
+                // Obtener valores de los campos
+                const nombre = document.getElementById('nombre').value.trim();
+                const apellido = document.getElementById('apellido').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm_password').value;
+                
+                // Validar campos requeridos
+                if (!nombre || !apellido || !email || !username || !password || !confirmPassword) {
+                    alertDanger.textContent = 'Por favor, complete todos los campos requeridos';
+                    alertDanger.style.display = 'block';
+                    return;
+                }
+                
+                // Validar formato de email
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    alertDanger.textContent = 'Por favor, ingrese un correo electrónico válido';
+                    alertDanger.style.display = 'block';
+                    return;
+                }
+                
+                // Validar longitud de contraseña
+                if (password.length < 6) {
+                    alertDanger.textContent = 'La contraseña debe tener al menos 6 caracteres';
+                    alertDanger.style.display = 'block';
+                    return;
+                }
+                
+                // Validar que las contraseñas coincidan
+                if (password !== confirmPassword) {
+                    alertDanger.textContent = 'Las contraseñas no coinciden';
+                    alertDanger.style.display = 'block';
+                    return;
+                }
+                
+                // Obtener datos del formulario
+                const formData = new FormData(registerForm);
+                
+                // Enviar petición al servidor
+                fetch('../../controller/c_usuarios.php?action=register', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    // Verificar si la respuesta es válida
+                    if (!response.ok) {
+                        throw new Error('Error en la respuesta del servidor: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Mostrar mensaje de éxito
+                        alertSuccess.textContent = data.success;
+                        alertSuccess.style.display = 'block';
+                        
+                        // Limpiar formulario
+                        registerForm.reset();
+                        
+                        // Redireccionar después de 2 segundos
+                        setTimeout(function() {
+                            window.location.href = 'v_login.html';
+                        }, 2000);
+                    } else if (data.error) {
+                        // Mostrar mensaje de error
+                        alertDanger.textContent = data.error;
+                        alertDanger.style.display = 'block';
+                    } else {
+                        // Si no hay success ni error en la respuesta
+                        alertDanger.textContent = 'Respuesta del servidor inesperada';
+                        alertDanger.style.display = 'block';
+                        console.error('Respuesta inesperada:', data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error detallado:', error);
+                    // Mostrar mensaje de error más descriptivo
+                    alertDanger.textContent = 'Error al procesar la solicitud: ' + error.message;
+                    alertDanger.style.display = 'block';
+                    
+                    // Registrar información adicional en la consola para depuración
+                    console.log('Datos del formulario:', {
+                        nombre: document.getElementById('nombre').value,
+                        apellido: document.getElementById('apellido').value,
+                        email: document.getElementById('email').value,
+                        username: document.getElementById('username').value,
+                        // No registrar la contraseña por seguridad
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

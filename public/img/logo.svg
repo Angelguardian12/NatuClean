@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60" viewBox="0 0 200 60">
+  <!-- Fondo del logo (transparente) -->
+  <rect width="200" height="60" fill="transparent"/>
+  
+  <!-- Hoja estilizada -->
+  <path d="M40 10 C50 5, 60 5, 70 10 C80 15, 85 25, 80 35 C75 45, 65 50, 55 45 C45 40, 40 30, 45 20 C50 10, 60 10, 65 15" fill="#4CAF50" stroke="#388E3C" stroke-width="1"/>
+  
+  <!-- Gota de agua -->
+  <path d="M70 15 C75 5, 85 5, 90 15 C95 25, 90 35, 80 35 C70 35, 65 25, 70 15" fill="#81C784" stroke="#4CAF50" stroke-width="1"/>
+  
+  <!-- Texto "NatuClean" -->
+  <text x="100" y="35" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#388E3C">NatuClean</text>
+  
+  <!-- Eslogan -->
+  <text x="100" y="50" font-family="Arial" font-size="10" text-anchor="middle" fill="#666666">Limpieza Ecológica</text>
+</svg>

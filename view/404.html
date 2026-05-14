@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página no encontrada - NatuClean</title>
+    <link rel="stylesheet" href="./public/css/header.css">
+    <link rel="stylesheet" href="./public/css/style.css">
+    <script src="./public/components/h&f.js"></script>
+    <style>
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 70vh;
+            padding: 20px;
+        }
+        
+        .error-code {
+            font-size: 120px;
+            font-weight: 700;
+            color: #4CAF50;
+            margin: 0;
+            line-height: 1;
+        }
+        
+        .error-title {
+            font-size: 32px;
+            font-weight: 600;
+            color: #333;
+            margin: 20px 0;
+        }
+        
+        .error-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+        
+        .error-image {
+            max-width: 300px;
+            margin-bottom: 30px;
+        }
+        
+        .btn-home {
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-home:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-back {
+            display: inline-block;
+            background-color: transparent;
+            color: #4CAF50;
+            padding: 12px 24px;
+            border: 2px solid #4CAF50;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 15px;
+            transition: all 0.3s;
+        }
+        
+        .btn-back:hover {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .error-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="error-container">
+                <h1 class="error-code">404</h1>
+                <h2 class="error-title">Página no encontrada</h2>
+                <p class="error-message">Lo sentimos, la página que estás buscando no existe o ha sido movida.</p>
+                <img src="../public/img/error-404.svg" alt="Error 404" class="error-image">
+                <div class="error-actions">
+                    <a href="/NatuClean/index.html" class="btn-home">Ir al inicio</a>
+                    <a href="javascript:history.back()" class="btn-back">Volver atrás</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar si el usuario está logueado
+            fetch('../controller/c_usuarios.php?action=check_session')
+            .then(response => response.json())
+            .then(data => {
+                if (data.logged_in) {
+                    // Actualizar botones de autenticación
+                    const authButtons = document.getElementById('auth-buttons');
+                    
+                    if (data.is_admin) {
+                        authButtons.innerHTML = `
+                            <span class="user-welcome">Hola, ${data.username}</span>
+                            <a href="admin/v_dashboard_completo.html" class="btn-admin">Dashboard Admin</a>
+                            <a href="client/v_perfil.html" class="btn-profile">Mi Perfil</a>
+                            <a href="#" id="btn-logout" class="btn-logout">Cerrar Sesión</a>
+                        `;
+                    } else {
+                        authButtons.innerHTML = `
+                            <span class="user-welcome">Hola, ${data.username}</span>
+                            <div class="cart-container">
+                                <a href="client/v_carrito.html" class="cart-icon">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <span id="cartCount" class="cart-count">0</span>
+                                </a>
+                            </div>
+                            <a href="client/v_perfil.html" class="btn-profile">Mi Perfil</a>
+                            <a href="#" id="btn-logout" class="btn-logout">Cerrar Sesión</a>
+                        `;
+                    }
+                    
+                    // Agregar evento para cerrar sesión
+                    document.getElementById('btn-logout').addEventListener('click', function(e) {
+                        e.preventDefault();
+                        cerrarSesion();
+                    });
+                    
+                    // Actualizar contador del carrito si no es admin
+                    if (!data.is_admin) {
+                        actualizarContadorCarrito();
+                    }
+                }
+            })
+            .catch(error => console.error('Error al verificar sesión:', error));
+        });
+        
+        // Cerrar sesión
+        function cerrarSesion() {
+            fetch('../controller/c_usuarios.php?action=logout')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                }
+            })
+            .catch(error => console.error('Error al cerrar sesión:', error));
+        }
+        
+        // Actualizar contador del carrito
+        function actualizarContadorCarrito() {
+            const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            const totalItems = carrito.reduce((total, item) => total + item.cantidad, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - NatuClean</title>
+    <link rel="stylesheet" href="../../public/css/style.css">
+    <script src="../../public/components/h&f.js"></script>
+    <style>
+        .perfil-container {
+            padding: 40px 0;
+        }
+        
+        .perfil-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .perfil-title {
+            color: #4CAF50;
+            margin: 0;
+        }
+        
+        .perfil-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .perfil-sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        .perfil-main {
+            flex: 3;
+            min-width: 300px;
+        }
+        
+        .user-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            margin: 0 auto 15px;
+        }
+        
+        .user-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 5px;
+            color: #333;
+        }
+        
+        .user-email {
+            color: #666;
+            margin: 0;
+            font-size: 14px;
+        }
+        
+        .user-role {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .menu-item {
+            margin-bottom: 10px;
+        }
+        
+        .menu-link {
+            display: block;
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .menu-link:hover, .menu-link.active {
+            background-color: #f0f0f0;
+            color: #4CAF50;
+        }
+        
+        .menu-link.active {
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+        }
+        
+        .tab-title {
+            color: #4CAF50;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .btn-submit {
+            padding: 12px 25px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background-color: #45a049;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+        }
+        
+        .alert-danger {
+            background-color: #f2dede;
+            color: #a94442;
+            border: 1px solid #ebccd1;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .pedidos-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .pedidos-table th,
+        .pedidos-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .pedidos-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .btn-action {
+            padding: 6px 12px;
+            margin: 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-view {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .btn-cancel {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-action:hover {
+            opacity: 0.8;
+        }
+        
+        .unauthorized {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .unauthorized h2 {
+            color: #dc3545;
+            margin-bottom: 20px;
+        }
+        
+        .btn-login {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            margin: 0;
+            color: #4CAF50;
+        }
+        
+        .close-modal {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+        
+        .close-modal:hover {
+            color: #000;
+        }
+        
+        .pedido-info {
+            padding: 20px;
+        }
+        
+        .pedido-info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .pedido-info-label {
+            font-weight: 600;
+            min-width: 120px;
+            color: #333;
+        }
+        
+        .pedido-info-value {
+            color: #666;
+        }
+        
+        .pedido-items {
+            padding: 0 20px 20px;
+        }
+        
+        .pedido-items-title {
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+        
+        .pedido-items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .pedido-items-table th,
+        .pedido-items-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .pedido-items-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .pedido-total {
+            text-align: right;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 15px;
+            color: #4CAF50;
+        }
+        
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .confirm-content {
+            background-color: white;
+            margin: 20% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .confirm-message {
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .confirm-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .btn-confirm {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn-confirm-yes {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-confirm-no {
+            background-color: #6c757d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+    
+    <main class="container">
+        <div class="perfil-container">
+            <div id="main-content">
+                <!-- El contenido se cargará dinámicamente -->
+            </div>
+        </div>
+    </main>
+    
+    <div id="footer"></div>
+
+    <!-- Modal de detalles del pedido -->
+    <div id="pedido-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Detalles del Pedido</h2>
+                <span class="close-modal" id="close-pedido-modal">&times;</span>
+            </div>
+            
+            <div id="pedido-details">
+                <!-- Los detalles del pedido se cargarán dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div id="confirm-modal" class="confirm-modal">
+        <div class="confirm-content">
+            <p id="confirm-message" class="confirm-message">¿Esta seguro de realizar esta accion?</p>
+            <div class="confirm-buttons">
+                <button id="confirm-yes" class="btn-confirm btn-confirm-yes">Si</button>
+                <button id="confirm-no" class="btn-confirm btn-confirm-no">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables globales
+            let usuarioLogueado = false;
+            let esAdmin = false;
+            let userData = {};
+            let pedidos = [];
+            let pedidoIdACancelar = null;
+            
+            // Elementos del DOM
+            const mainContent = document.getElementById('main-content');
+            const authButtons = document.getElementById('auth-buttons');
+            const pedidoModal = document.getElementById('pedido-modal');
+            const closePedidoModal = document.getElementById('close-pedido-modal');
+            const pedidoDetails = document.getElementById('pedido-details');
+            const confirmModal = document.getElementById('confirm-modal');
+            const confirmMessage = document.getElementById('confirm-message');
+            const confirmYes = document.getElementById('confirm-yes');
+            const confirmNo = document.getElementById('confirm-no');
+            
+            // Verificar si el usuario está logueado
+            function verificarSesion() {
+                fetch('../../controller/c_usuarios.php?action=check_session')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        usuarioLogueado = true;
+                        esAdmin = data.is_admin;
+                        userData = data;
+                        
+                        // Actualizar botones de autenticación
+                        const nombreCompleto = `${data.nombre} ${data.apellido}`;
+                        if (authButtons) {
+                            authButtons.innerHTML = `
+                                <span class="user-welcome">Hola, ${nombreCompleto}</span>
+                                <a href="v_perfil.html" class="btn-profile active">Mi Perfil</a>
+                                <a href="#" id="btn-logout" class="btn-logout">Cerrar Sesion</a>
+                            `;
+                            
+                            // Agregar evento para cerrar sesión
+                            document.getElementById('btn-logout').addEventListener('click', function(e) {
+                                e.preventDefault();
+                                cerrarSesion();
+                            });
+                        }
+                        
+                        // Cargar contenido del perfil
+                        cargarPerfilUsuario();
+                    } else {
+                        mostrarNoAutenticado();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al verificar sesion:', error);
+                    mostrarNoAutenticado();
+                });
+            }
+            
+            // Cerrar sesión
+            function cerrarSesion() {
+                fetch('../../controller/c_usuarios.php?action=logout')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = '../../index.html';
+                    }
+                })
+                .catch(error => console.error('Error al cerrar sesion:', error));
+            }
+            
+            // Mostrar mensaje de no autenticado
+            function mostrarNoAutenticado() {
+                mainContent.innerHTML = `
+                    <div class="unauthorized">
+                        <h2>Acceso Restringido</h2>
+                        <p>Debe iniciar sesion para acceder a esta pagina.</p>
+                        <a href="../auth/v_login.html" class="btn-login">Iniciar Sesion</a>
+                    </div>
+                `;
+            }
+            
+            // Cargar perfil del usuario
+            function cargarPerfilUsuario() {
+                mainContent.innerHTML = `
+                    <div class="perfil-header">
+                        <h1 class="perfil-title">Mi Perfil</h1>
+                    </div>
+                    
+                    <div class="perfil-content">
+                        <div class="perfil-sidebar">
+                            <div class="user-info">
+                                <div class="user-avatar">${userData.nombre ? userData.nombre.charAt(0).toUpperCase() : 'U'}</div>
+                                <h3 class="user-name">${userData.nombre || ''} ${userData.apellido || ''}</h3>
+                                <p class="user-email">${userData.email || ''}</p>
+                                <span class="user-role">${esAdmin ? 'Administrador' : 'Cliente'}</span>
+                            </div>
+                            
+                            <ul class="menu-list">
+                                <li class="menu-item">
+                                    <a href="#" class="menu-link active" data-tab="perfil">Información Personal</a>
+                                </li>
+                                <li class="menu-item">
+                                    <a href="#" class="menu-link" data-tab="password">Cambiar Contraseña</a>
+                                </li>
+                                <li class="menu-item">
+                                    <a href="#" class="menu-link" data-tab="pedidos">Mis Pedidos</a>
+                                </li>
+                                ${!esAdmin ? `
+                                <li class="menu-item">
+                                    <a href="v_carrito.html" class="menu-link">Mi Carrito</a>
+                                </li>
+                                ` : ''}
+                                ${esAdmin ? `
+                                <li class="menu-item">
+                                    <a href="v_dashboard_completo.html" class="menu-link">Dashboard Admin</a>
+                                </li>
+                                <li class="menu-item">
+                                    <a href="v_productos.html" class="menu-link">Gestión de Productos</a>
+                                </li>
+                                <li class="menu-item">
+                                    <a href="v_categorias.html" class="menu-link">Gestion de Categorias</a>
+                                </li>
+                                ` : ''}
+                            </ul>
+                        </div>
+                        
+                        <div class="perfil-main">
+                            <!-- Tab de información personal -->
+                            <div id="tab-perfil" class="tab-content tab-pane active">
+                                <h2 class="tab-title">Informacion Personal</h2>
+                                
+                                <div id="alert-success-perfil" class="alert alert-success"></div>
+                                <div id="alert-danger-perfil" class="alert alert-danger"></div>
+                                
+                                <form id="perfil-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="nombre">Nombre</label>
+                                            <input type="text" id="nombre" name="nombre" value="${userData.nombre || ''}" required>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label for="apellido">Apellido</label>
+                                            <input type="text" id="apellido" name="apellido" value="${userData.apellido || ''}" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="email">Correo Electronico</label>
+                                        <input type="email" id="email" name="email" value="${userData.email || ''}" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="username">Nombre de Usuario</label>
+                                        <input type="text" id="username" name="username" value="${userData.username || ''}" required>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn-submit">Actualizar Informacion</button>
+                                </form>
+                            </div>
+                            
+                            <!-- Tab de cambiar contraseña -->
+                            <div id="tab-password" class="tab-content tab-pane">
+                                <h2 class="tab-title">Cambiar Contrasena</h2>
+                                
+                                <div id="alert-success-password" class="alert alert-success"></div>
+                                <div id="alert-danger-password" class="alert alert-danger"></div>
+                                
+                                <form id="password-form">
+                                    <div class="form-group">
+                                        <label for="current_password">Contrasena Actual</label>
+                                        <input type="password" id="current_password" name="current_password" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="new_password">Nueva Contrasena</label>
+                                        <input type="password" id="new_password" name="new_password" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="confirm_password">Confirmar Nueva Contrasena</label>
+                                        <input type="password" id="confirm_password" name="confirm_password" required>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn-submit">Cambiar Contrasena</button>
+                                </form>
+                            </div>
+                            
+                            <!-- Tab de pedidos -->
+                            <div id="tab-pedidos" class="tab-content tab-pane">
+                                <h2 class="tab-title">Mis Pedidos</h2>
+                                
+                                <div id="alert-success-pedidos" class="alert alert-success"></div>
+                                <div id="alert-danger-pedidos" class="alert alert-danger"></div>
+                                
+                                <div class="table-container">
+                                    <table class="pedidos-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Fecha</th>
+                                                <th>Total</th>
+                                                <th>Estado</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="pedidos-tbody">
+                                            <!-- Los pedidos se cargarán dinámicamente -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Configurar eventos de navegación entre tabs
+                configurarNavegacionTabs();
+                
+                // Configurar formularios
+                configurarFormularios();
+                
+                // Cargar pedidos si está en la tab de pedidos
+                if (document.querySelector('.menu-link[data-tab="pedidos"]').classList.contains('active')) {
+                    cargarPedidos();
+                }
+            }
+            
+            // Configurar navegación entre tabs
+            function configurarNavegacionTabs() {
+                const menuLinks = document.querySelectorAll('.menu-link[data-tab]');
+                
+                menuLinks.forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        const tabId = this.getAttribute('data-tab');
+                        
+                        // Remover clase active de todos los links
+                        menuLinks.forEach(l => l.classList.remove('active'));
+                        
+                        // Agregar clase active al link clickeado
+                        this.classList.add('active');
+                        
+                        // Ocultar todos los tab-panes
+                        document.querySelectorAll('.tab-pane').forEach(pane => {
+                            pane.classList.remove('active');
+                        });
+                        
+                        // Mostrar el tab-pane correspondiente
+                        const targetTab = document.getElementById(`tab-${tabId}`);
+                        if (targetTab) {
+                            targetTab.classList.add('active');
+                            
+                            // Si es la tab de pedidos, cargar los pedidos
+                            if (tabId === 'pedidos') {
+                                cargarPedidos();
+                            }
+                        }
+                    });
+                });
+            }
+            
+            // Configurar formularios
+            function configurarFormularios() {
+                // Formulario de perfil
+                const perfilForm = document.getElementById('perfil-form');
+                if (perfilForm) {
+                    perfilForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        actualizarPerfil();
+                    });
+                }
+                
+                // Formulario de contraseña
+                const passwordForm = document.getElementById('password-form');
+                if (passwordForm) {
+                    passwordForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        cambiarContrasena();
+                    });
+                }
+            }
+            
+            // Actualizar perfil
+            function actualizarPerfil() {
+                const formData = new FormData(document.getElementById('perfil-form'));
+                
+                // Agregar el ID del usuario actual al FormData
+                formData.append('id', userData.usuario_id);
+                
+                fetch('../../controller/c_usuarios.php?action=actualizar', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const alertSuccess = document.getElementById('alert-success-perfil');
+                    const alertDanger = document.getElementById('alert-danger-perfil');
+                    
+                    // Ocultar alertas previas
+                    alertSuccess.style.display = 'none';
+                    alertDanger.style.display = 'none';
+                    
+                    if (data.success) {
+                        alertSuccess.textContent = data.success;
+                        alertSuccess.style.display = 'block';
+                        
+                        // Actualizar datos del usuario
+                        userData.nombre = formData.get('nombre');
+                        userData.apellido = formData.get('apellido');
+                        userData.email = formData.get('email');
+                        userData.username = formData.get('username');
+                        
+                        // Actualizar información en el sidebar
+                        const userName = document.querySelector('.user-name');
+                        const userEmail = document.querySelector('.user-email');
+                        const userAvatar = document.querySelector('.user-avatar');
+                        
+                        if (userName) userName.textContent = `${userData.nombre} ${userData.apellido}`;
+                        if (userEmail) userEmail.textContent = userData.email;
+                        if (userAvatar) userAvatar.textContent = userData.nombre.charAt(0).toUpperCase();
+                        
+                        // Actualizar welcome message en header
+                        const userWelcome = document.querySelector('.user-welcome');
+                        if (userWelcome) {
+                            userWelcome.textContent = `Hola, ${userData.nombre} ${userData.apellido}`;
+                        }
+                    } else if (data.error) {
+                        alertDanger.textContent = data.error;
+                        alertDanger.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const alertDanger = document.getElementById('alert-danger-perfil');
+                    alertDanger.textContent = 'Error al procesar la solicitud. Inténtelo de nuevo.';
+                    alertDanger.style.display = 'block';
+                });
+            }
+            
+            // Cambiar contraseña
+            function cambiarContrasena() {
+                const form = document.getElementById('password-form');
+                const formData = new FormData();
+                
+                // Obtener valores del formulario
+                const currentPassword = form.querySelector('#current_password').value;
+                const newPassword = form.querySelector('#new_password').value;
+                const confirmPassword = form.querySelector('#confirm_password').value;
+                
+                // Validar que las contraseñas coincidan
+                if (newPassword !== confirmPassword) {
+                    const alertDanger = document.getElementById('alert-danger-password');
+                    alertDanger.textContent = 'Las contraseñas no coinciden.';
+                    alertDanger.style.display = 'block';
+                    return;
+                }
+                
+                // Preparar datos según lo que espera el controlador
+                formData.append('id', userData.usuario_id);
+                formData.append('password', newPassword);
+                formData.append('password_confirm', confirmPassword);
+                
+                fetch('../../controller/c_usuarios.php?action=cambiar_password', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const alertSuccess = document.getElementById('alert-success-password');
+                    const alertDanger = document.getElementById('alert-danger-password');
+                    
+                    // Ocultar alertas previas
+                    alertSuccess.style.display = 'none';
+                    alertDanger.style.display = 'none';
+                    
+                    if (data.success) {
+                        alertSuccess.textContent = data.success;
+                        alertSuccess.style.display = 'block';
+                        
+                        // Limpiar formulario
+                        document.getElementById('password-form').reset();
+                    } else if (data.error) {
+                        alertDanger.textContent = data.error;
+                        alertDanger.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const alertDanger = document.getElementById('alert-danger-password');
+                    alertDanger.textContent = 'Error al procesar la solicitud. Inténtelo de nuevo.';
+                    alertDanger.style.display = 'block';
+                });
+            }
+            
+            // Cargar pedidos del usuario
+            function cargarPedidos() {
+                const endpoint = esAdmin ? 
+                    '../../controller/c_pedidos.php?action=obtener_todos' : 
+                    '../../controller/c_pedidos.php?action=obtener_por_usuario';
+                
+                fetch(endpoint)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        console.error('Error al cargar pedidos:', data.error);
+                        return;
+                    }
+                    
+                    pedidos = data;
+                    mostrarPedidos();
+                })
+                .catch(error => {
+                    console.error('Error al cargar pedidos:', error);
+                });
+            }
+            
+            // Mostrar pedidos en la tabla
+            function mostrarPedidos() {
+                const tbody = document.getElementById('pedidos-tbody');
+                
+                if (pedidos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No hay pedidos registrados.</td></tr>';
+                    return;
+                }
+                
+                let html = '';
+                pedidos.forEach(pedido => {
+                    // Determinar la clase del badge según el estado
+                    let estadoBadgeClass = 'badge-info';
+                    switch (pedido.estado) {
+                        case 'pendiente':
+                            estadoBadgeClass = 'badge-warning';
+                            break;
+                        case 'completado':
+                            estadoBadgeClass = 'badge-success';
+                            break;
+                        case 'cancelado':
+                            estadoBadgeClass = 'badge-danger';
+                            break;
+                    }
+                    
+                    // Manejar diferentes nombres de campo de fecha
+                    const fechaCampo = pedido.fecha_creacion || pedido.fecha_pedido || pedido.fecha;
+                    
+                    html += `
+                        <tr>
+                            <td>#${pedido.id}</td>
+                            <td>${formatearFecha(fechaCampo)}</td>
+                            <td>$${parseFloat(pedido.total).toFixed(2)}</td>
+                            <td>
+                                <span class="badge ${estadoBadgeClass}">
+                                    ${pedido.estado.charAt(0).toUpperCase() + pedido.estado.slice(1)}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn-action btn-view" onclick="verDetallesPedido(${pedido.id})">
+                                    Ver Detalles
+                                </button>
+                                ${pedido.estado === 'pendiente' ? `
+                                    <button class="btn-action btn-cancel" onclick="confirmarCancelarPedido(${pedido.id})">
+                                        Cancelar
+                                    </button>
+                                ` : ''}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            }
+            
+            // Ver detalles del pedido
+            window.verDetallesPedido = function(id) {
+                fetch(`../../controller/c_pedidos.php?action=obtener_por_id&id=${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Respuesta del servidor:', data); // Debug
+                    
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+                    
+                    // El controlador devuelve directamente el pedido
+                    const pedidoCompleto = data;
+                    
+                    // Determinar la clase del badge según el estado
+                    let estadoBadgeClass = 'badge-info';
+                    switch (pedidoCompleto.estado) {
+                        case 'pendiente':
+                            estadoBadgeClass = 'badge-warning';
+                            break;
+                        case 'completado':
+                            estadoBadgeClass = 'badge-success';
+                            break;
+                        case 'cancelado':
+                            estadoBadgeClass = 'badge-danger';
+                            break;
+                    }
+                    
+                    // Generar HTML para los items del pedido
+                    let itemsHTML = '';
+                    let total = 0;
+                    
+                    pedidoCompleto.items.forEach(item => {
+                        const subtotal = parseFloat(item.precio) * parseInt(item.cantidad);
+                        total += subtotal;
+                        
+                        itemsHTML += `
+                            <tr>
+                                <td>${item.producto_nombre}</td>
+                                <td>$${parseFloat(item.precio).toFixed(2)}</td>
+                                <td>${item.cantidad}</td>
+                                <td>$${subtotal.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    // Mostrar detalles en el modal
+                    pedidoDetails.innerHTML = `
+                        <div class="pedido-info">
+                            <div class="pedido-info-row">
+                                <div class="pedido-info-label">Pedido #:</div>
+                                <div class="pedido-info-value">${pedidoCompleto.id}</div>
+                            </div>
+                            <div class="pedido-info-row">
+                                <div class="pedido-info-label">Fecha:</div>
+                                <div class="pedido-info-value">${formatearFecha(pedidoCompleto.fecha_creacion || pedidoCompleto.fecha_pedido || pedidoCompleto.fecha)}</div>
+                            </div>
+                            <div class="pedido-info-row">
+                                <div class="pedido-info-label">Estado:</div>
+                                <div class="pedido-info-value">
+                                    <span class="badge ${estadoBadgeClass}">
+                                        ${pedidoCompleto.estado.charAt(0).toUpperCase() + pedidoCompleto.estado.slice(1)}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="pedido-info-row">
+                                <div class="pedido-info-label">Cliente:</div>
+                                <div class="pedido-info-value">${pedidoCompleto.usuario_nombre} ${pedidoCompleto.usuario_apellido}</div>
+                            </div>
+                            <div class="pedido-info-row">
+                                <div class="pedido-info-label">Dirección:</div>
+                                <div class="pedido-info-value">${pedidoCompleto.direccion_envio}</div>
+                            </div>
+                            <div class="pedido-info-row">
+                                <div class="pedido-info-label">Teléfono:</div>
+                                <div class="pedido-info-value">${pedidoCompleto.telefono_contacto}</div>
+                            </div>
+                            ${pedidoCompleto.notas ? `
+                            <div class="pedido-info-row">
+                                <div class="pedido-info-label">Comentarios:</div>
+                                <div class="pedido-info-value">${pedidoCompleto.notas}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="pedido-items">
+                            <h3 class="pedido-items-title">Productos</h3>
+                            <table class="pedido-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Precio</th>
+                                        <th>Cantidad</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${itemsHTML}
+                                </tbody>
+                            </table>
+                            <div class="pedido-total">Total: $${total.toFixed(2)}</div>
+                        </div>
+                    `;
+                    
+                    // Mostrar modal
+                    pedidoModal.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error al obtener detalles del pedido:', error);
+                    alert('Error al obtener detalles del pedido. Inténtelo de nuevo.');
+                });
+            };
+            
+            // Confirmar cancelar pedido
+            window.confirmarCancelarPedido = function(id) {
+                pedidoIdACancelar = id;
+                confirmMessage.textContent = '¿Está seguro de cancelar este pedido?';
+                confirmModal.style.display = 'block';
+                
+                // Configurar botones de confirmación
+                confirmYes.onclick = cancelarPedido;
+                confirmNo.onclick = function() {
+                    confirmModal.style.display = 'none';
+                };
+            };
+            
+            // Cancelar pedido
+            function cancelarPedido() {
+                if (!pedidoIdACancelar) return;
+                
+                const formData = new FormData();
+                formData.append('id', pedidoIdACancelar);
+                
+                fetch('../../controller/c_pedidos.php?action=cancelar', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    confirmModal.style.display = 'none';
+                    
+                    const alertSuccess = document.getElementById('alert-success-pedidos');
+                    const alertDanger = document.getElementById('alert-danger-pedidos');
+                    
+                    // Ocultar alertas previas
+                    alertSuccess.style.display = 'none';
+                    alertDanger.style.display = 'none';
+                    
+                    if (data.success) {
+                        // Mostrar mensaje de éxito
+                        alertSuccess.textContent = data.success;
+                        alertSuccess.style.display = 'block';
+                        
+                        // Recargar pedidos
+                        cargarPedidos();
+                    } else if (data.error) {
+                        // Mostrar mensaje de error
+                        alertDanger.textContent = data.error;
+                        alertDanger.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    confirmModal.style.display = 'none';
+                    
+                    const alertDanger = document.getElementById('alert-danger-pedidos');
+                    alertDanger.textContent = 'Error al procesar la solicitud. Inténtelo de nuevo.';
+                    alertDanger.style.display = 'block';
+                });
+            }
+            
+            // Formatear fecha
+            function formatearFecha(fechaStr) {
+                if (!fechaStr) {
+                    return 'Fecha no disponible';
+                }
+                
+                const fecha = new Date(fechaStr);
+                
+                // Verificar si la fecha es válida
+                if (isNaN(fecha.getTime())) {
+                    return 'Fecha inválida';
+                }
+                
+                return fecha.toLocaleDateString('es-ES', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            
+            // Cerrar modal de pedido
+            closePedidoModal.addEventListener('click', function() {
+                pedidoModal.style.display = 'none';
+            });
+            
+            // Cerrar modales al hacer clic fuera de ellos
+            window.addEventListener('click', function(event) {
+                if (event.target === pedidoModal) {
+                    pedidoModal.style.display = 'none';
+                }
+                if (event.target === confirmModal) {
+                    confirmModal.style.display = 'none';
+                }
+            });
+            
+            // Inicialización
+            verificarSesion();
+        });
+    </script>
+</body>
+</html>

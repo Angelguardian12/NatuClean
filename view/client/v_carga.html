@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NatuClean - Redirigiendo...</title>
+    <link rel="stylesheet" href="../../public/css/carga.css">
+    <script src="../../public/components/h&f.js"></script>
+</head>
+<body>
+    <div id="header"></div>
+    
+    <div class="container">
+        <div class="logo">NC</div>
+        <h1>NatuClean</h1>
+        <p>Cargando...</p>
+        <div class="spinner"></div>
+        <a href="public/" class="manual-link">
+            Si no eres redirigido automaticamente, haz clic aqui
+        </a>
+    </div>
+
+    <script>
+        // Redireccion automatica despues de 2 segundos
+        setTimeout(function() {
+            window.location.href = 'index.html';
+        }, 2000);
+    </script>
+    
+    <div id="footer"></div>
+</body>
+</html>

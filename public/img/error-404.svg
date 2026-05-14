@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
+  <!-- Fondo de la planta -->  
+  <ellipse cx="150" cy="170" rx="120" ry="20" fill="#e8f5e9" />
+  
+  <!-- Maceta -->  
+  <path d="M110,170 L110,120 C110,120 130,110 150,110 C170,110 190,120 190,120 L190,170 Z" fill="#8d6e63" />
+  <path d="M110,130 C110,130 130,120 150,120 C170,120 190,130 190,130" stroke="#5d4037" stroke-width="2" fill="none" />
+  
+  <!-- Planta triste -->  
+  <path d="M150,110 L150,60" stroke="#4caf50" stroke-width="4" fill="none" />
+  
+  <!-- Hojas caídas -->  
+  <path d="M150,70 C170,60 190,70 190,90" stroke="#4caf50" stroke-width="4" fill="none" />
+  <path d="M150,90 C130,80 110,90 110,110" stroke="#4caf50" stroke-width="4" fill="none" />
+  
+  <!-- Cara triste -->  
+  <circle cx="150" cy="50" r="20" fill="#4caf50" />
+  <circle cx="143" cy="45" r="3" fill="white" />
+  <circle cx="157" cy="45" r="3" fill="white" />
+  <path d="M143,60 C145,55 155,55 157,60" stroke="white" stroke-width="2" fill="none" />
+  
+  <!-- Gotas de agua -->  
+  <path d="M130,40 L125,30" stroke="#64b5f6" stroke-width="2" fill="none" />
+  <path d="M170,40 L175,30" stroke="#64b5f6" stroke-width="2" fill="none" />
+  <ellipse cx="125" cy="25" rx="3" ry="5" fill="#64b5f6" transform="rotate(-30,125,25)" />
+  <ellipse cx="175" cy="25" rx="3" ry="5" fill="#64b5f6" transform="rotate(30,175,25)" />
+  
+  <!-- Texto 404 -->  
+  <text x="150" y="190" font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" fill="#4caf50">Página no encontrada</text>
+</svg>

@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - NatuClean</title>
+    <link rel="stylesheet" href="../../public/css/style.css">
+    <script src="../../public/components/h&f.js"></script>
+    <style>
+        .catalogo-container {
+            padding: 40px 0;
+        }
+        
+        .catalogo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .catalogo-title {
+            color: #4CAF50;
+            margin: 0;
+        }
+        
+        .search-container {
+            display: flex;
+            max-width: 400px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            font-size: 16px;
+        }
+        
+        .search-btn {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-select {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .producto-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .producto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .producto-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .producto-info {
+            padding: 20px;
+        }
+        
+        .producto-nombre {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .producto-categoria {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .producto-precio {
+            font-weight: bold;
+            color: #4CAF50;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .producto-stock {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .btn-agregar {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-agregar:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-agregar:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+            gap: 10px;
+        }
+        
+        .pagination-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background-color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .pagination-btn:hover, .pagination-btn.active {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        
+        .no-productos {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .cantidad-control {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .cantidad-btn {
+            width: 30px;
+            height: 30px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .cantidad-input {
+            width: 50px;
+            height: 30px;
+            text-align: center;
+            margin: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        /* Estilos para el carrito flotante */
+        .cart-icon {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ff6b6b;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        /* Modal del carrito */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            margin: 0;
+            color: #4CAF50;
+        }
+        
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .cart-items {
+            margin-bottom: 30px;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            margin: 0 0 5px 0;
+            font-weight: 600;
+        }
+        
+        .cart-item-price {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+        
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+            gap: 10px;
+        }
+        
+        .cart-item-quantity button {
+            width: 35px;
+            height: 35px;
+            border: 2px solid #4CAF50;
+            background-color: white;
+            color: #4CAF50;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .cart-item-quantity button:hover {
+            background-color: #4CAF50;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .cart-item-quantity span {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .cart-item-remove {
+            width: 35px;
+            height: 35px;
+            border: 2px solid #ff6b6b;
+            background-color: white;
+            color: #ff6b6b;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .cart-item-remove:hover {
+            background-color: #ff6b6b;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .btn-checkout {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-checkout:hover {
+            background-color: #45a049;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+        
+        /* Estilos para recargas */
+        .btn-recarga {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-recarga:hover {
+            background-color: #1976D2;
+        }
+        
+        .btn-recarga:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .recarga-badge {
+            background-color: #2196F3;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .litros-control {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .litros-input {
+            width: 80px;
+            height: 30px;
+            text-align: center;
+            margin: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .precio-calculado {
+            font-weight: bold;
+            color: #2196F3;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        
+        /* Estilos para el modal de checkout */
+        .checkout-form {
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+        }
+        
+        .alert-danger {
+            background-color: #f2dede;
+            color: #a94442;
+            border: 1px solid #ebccd1;
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+
+    <main class="container catalogo-container">
+        <div class="catalogo-header">
+            <h1 class="catalogo-title">Catálogo de Productos</h1>
+            <div class="search-container">
+                <input type="text" id="search-input" class="search-input" placeholder="Buscar productos...">
+                <button id="search-btn" class="search-btn">Buscar</button>
+            </div>
+        </div>
+        
+        <div class="filters">
+            <select id="categoria-filter" class="filter-select">
+                <option value="">Todas las categorías</option>
+                <!-- Las categorías se cargarán dinámicamente -->
+            </select>
+            
+            <select id="orden-filter" class="filter-select">
+                <option value="nombre_asc">Nombre (A-Z)</option>
+                <option value="nombre_desc">Nombre (Z-A)</option>
+                <option value="precio_asc">Precio (Menor a Mayor)</option>
+                <option value="precio_desc">Precio (Mayor a Menor)</option>
+            </select>
+        </div>
+        
+        <div id="productos-grid" class="productos-grid">
+            <!-- Los productos se cargarán dinámicamente -->
+        </div>
+        
+        <div id="pagination" class="pagination">
+            <!-- La paginación se generará dinámicamente -->
+        </div>
+        
+        <!-- Icono del carrito flotante -->
+        <div id="cart-icon" class="cart-icon">
+            🛒
+            <span id="cart-count" class="cart-count">0</span>
+        </div>
+        
+        <!-- Modal del carrito -->
+        <div id="cart-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Carrito de Compras</h2>
+                    <span class="close-modal" id="close-cart">&times;</span>
+                </div>
+                
+                <div id="cart-items" class="cart-items">
+                    <!-- Los items del carrito se cargarán dinámicamente -->
+                </div>
+                
+                <div id="cart-total" class="cart-total">
+                    <span>Total:</span>
+                    <span id="total-amount">$0.00</span>
+                </div>
+                
+                <button id="btn-checkout" class="btn-checkout">Proceder al Pago</button>
+            </div>
+        </div>
+        
+        <!-- Modal de checkout -->
+        <div id="checkout-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Finalizar Compra</h2>
+                    <span class="close-modal" id="close-checkout">&times;</span>
+                </div>
+                
+                <div id="alert-success" class="alert alert-success"></div>
+                <div id="alert-danger" class="alert alert-danger"></div>
+                
+                <form id="checkout-form" class="checkout-form">
+                    <div class="form-group">
+                        <label for="direccion_envio">Dirección de Entrega</label>
+                        <input type="text" id="direccion_envio" name="direccion_envio" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telefono_contacto">Teléfono de Contacto</label>
+                        <input type="tel" id="telefono_contacto" name="telefono_contacto" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="metodo_pago">Método de Pago</label>
+                        <select id="metodo_pago" name="metodo_pago" required>
+                            <option value="">Seleccione un método de pago</option>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="transferencia">Transferencia Bancaria</option>
+                            <option value="tarjeta">Tarjeta de Crédito/Débito</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notas">Comentarios Adicionales</label>
+                        <textarea id="notas" name="notas" rows="3"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-checkout">Confirmar Pedido</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Modal de recarga -->
+        <div id="recarga-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Recarga de Producto</h2>
+                    <span class="close-modal" id="close-recarga">&times;</span>
+                </div>
+                
+                <div id="alert-recarga-success" class="alert alert-success"></div>
+                <div id="alert-recarga-danger" class="alert alert-danger"></div>
+                
+                <div id="recarga-info">
+                    <!-- La información del producto se cargará dinámicamente -->
+                </div>
+                
+                <form id="recarga-form" class="checkout-form">
+                    <input type="hidden" id="producto-recarga-id" name="producto_id">
+                    
+                    <div class="form-group">
+                        <label for="cantidad-litros">Cantidad en Litros</label>
+                        <div class="litros-control">
+                            <button type="button" class="cantidad-btn" onclick="decrementarLitros()">-</button>
+                            <input type="number" id="cantidad-litros" name="cantidad_litros" class="litros-input" value="1" min="0.5" max="10" step="0.5" required>
+                            <button type="button" class="cantidad-btn" onclick="incrementarLitros()">+</button>
+                            <span style="margin-left: 10px;">L</span>
+                        </div>
+                    </div>
+                    
+                    <div class="precio-calculado">
+                        Precio total: <span id="precio-total-recarga">$0.00</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notas-recarga">Notas adicionales (opcional)</label>
+                        <textarea id="notas-recarga" name="notas" rows="3" placeholder="Especificaciones adicionales para la recarga..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-checkout">Solicitar Recarga</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables globales
+            let productos = [];
+            let categorias = [];
+            let carrito = [];
+            let paginaActual = 1;
+            let productosPorPagina = 8;
+            let totalPaginas = 0;
+            let filtroCategoria = '';
+            let filtroBusqueda = '';
+            let ordenSeleccionado = 'nombre_asc';
+            let usuarioLogueado = false;
+            let productoRecargaActual = null;
+            let precioPorLitro = 0;
+            
+            // Elementos del DOM
+            const productosGrid = document.getElementById('productos-grid');
+            const paginationContainer = document.getElementById('pagination');
+            const categoriaFilter = document.getElementById('categoria-filter');
+            const ordenFilter = document.getElementById('orden-filter');
+            const searchInput = document.getElementById('search-input');
+            const searchBtn = document.getElementById('search-btn');
+            const cartIcon = document.getElementById('cart-icon');
+            const cartCount = document.getElementById('cart-count');
+            const cartModal = document.getElementById('cart-modal');
+            const closeCart = document.getElementById('close-cart');
+            const cartItems = document.getElementById('cart-items');
+            const totalAmount = document.getElementById('total-amount');
+            const btnCheckout = document.getElementById('btn-checkout');
+            const checkoutModal = document.getElementById('checkout-modal');
+            const closeCheckout = document.getElementById('close-checkout');
+            const checkoutForm = document.getElementById('checkout-form');
+            const alertSuccess = document.getElementById('alert-success');
+            const alertDanger = document.getElementById('alert-danger');
+            const authButtons = document.getElementById('auth-buttons');
+            const recargaModal = document.getElementById('recarga-modal');
+            const closeRecarga = document.getElementById('close-recarga');
+            const recargaForm = document.getElementById('recarga-form');
+            const recargaInfo = document.getElementById('recarga-info');
+            const cantidadLitros = document.getElementById('cantidad-litros');
+            const precioTotalRecarga = document.getElementById('precio-total-recarga');
+            const alertRecargaSuccess = document.getElementById('alert-recarga-success');
+            const alertRecargaDanger = document.getElementById('alert-recarga-danger');
+            
+            // Verificar si el usuario está logueado
+            function verificarSesion() {
+                fetch('../../controller/c_usuarios.php?action=check_session')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        usuarioLogueado = true;
+                        const esAdmin = data.tipo_usuario === 'admin';
+                        const nombreCompleto = `${data.nombre} ${data.apellido}`;
+                        // Actualizar botones de autenticación
+                        if (esAdmin) {
+                            authButtons.innerHTML = `
+                                <span class="user-welcome">Hola, ${nombreCompleto}</span>
+                                <a href="v_dashboard_completo.html" class="btn-admin">Dashboard Admin</a>
+                                <a href="v_perfil.html" class="btn-profile">Mi Perfil</a>
+                                <a href="#" id="btn-logout" class="btn-logout">Cerrar Sesión</a>
+                            `;
+                        } else {
+                            authButtons.innerHTML = `
+                                <span class="user-welcome">Hola, ${nombreCompleto}</span>
+                                <a href="v_carrito.html" class="btn-profile">Mi Carrito</a>
+                                <a href="v_perfil.html" class="btn-profile">Mi Perfil</a>
+                                <a href="#" id="btn-logout" class="btn-logout">Cerrar Sesión</a>
+                            `;
+                        }
+                        
+                        // Agregar evento para cerrar sesión
+                        document.getElementById('btn-logout').addEventListener('click', function(e) {
+                            e.preventDefault();
+                            cerrarSesion();
+                        });
+                    } else {
+                        usuarioLogueado = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al verificar sesión:', error);
+                    usuarioLogueado = false;
+                });
+            }
+            
+            // Cerrar sesión
+            function cerrarSesion() {
+                fetch('../../controller/c_usuarios.php?action=logout')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.reload();
+                    }
+                })
+                .catch(error => console.error('Error al cerrar sesión:', error));
+            }
+            
+            // Cargar categorías
+            function cargarCategorias() {
+                fetch('../../controller/c_categorias.php?action=obtener_activas')
+                .then(response => response.json())
+                .then(data => {
+                    categorias = data;
+                    // Llenar el select de categorías
+                    categorias.forEach(categoria => {
+                        const option = document.createElement('option');
+                        option.value = categoria.id;
+                        option.textContent = categoria.nombre;
+                        categoriaFilter.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Error al cargar categorías:', error));
+            }
+            
+            // Cargar productos
+            function cargarProductos() {
+                let url = '../../controller/c_productos.php?action=obtener_activos';
+                
+                if (filtroCategoria) {
+                    url = `../../controller/c_productos.php?action=obtener_por_categoria&categoria_id=${filtroCategoria}`;
+                }
+                
+                if (filtroBusqueda) {
+                    url = `../../controller/c_productos.php?action=buscar&termino=${filtroBusqueda}`;
+                }
+                
+                fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    productos = data;
+                    
+                    // Aplicar ordenamiento
+                    ordenarProductos();
+                    
+                    // Calcular total de páginas
+                    totalPaginas = Math.ceil(productos.length / productosPorPagina);
+                    
+                    // Mostrar productos de la página actual
+                    mostrarProductos();
+                    
+                    // Generar paginación
+                    generarPaginacion();
+                })
+                .catch(error => console.error('Error al cargar productos:', error));
+            }
+            
+            // Ordenar productos
+            function ordenarProductos() {
+                switch (ordenSeleccionado) {
+                    case 'nombre_asc':
+                        productos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+                        break;
+                    case 'nombre_desc':
+                        productos.sort((a, b) => b.nombre.localeCompare(a.nombre));
+                        break;
+                    case 'precio_asc':
+                        productos.sort((a, b) => parseFloat(a.precio) - parseFloat(b.precio));
+                        break;
+                    case 'precio_desc':
+                        productos.sort((a, b) => parseFloat(b.precio) - parseFloat(a.precio));
+                        break;
+                }
+            }
+            
+            // Mostrar productos
+            function mostrarProductos() {
+                productosGrid.innerHTML = '';
+                
+                if (productos.length === 0) {
+                    productosGrid.innerHTML = '<div class="no-productos">No se encontraron productos</div>';
+                    return;
+                }
+                
+                const inicio = (paginaActual - 1) * productosPorPagina;
+                const fin = Math.min(inicio + productosPorPagina, productos.length);
+                
+                for (let i = inicio; i < fin; i++) {
+                    const producto = productos[i];
+                    const productoCard = document.createElement('div');
+                    productoCard.className = 'producto-card';
+                    
+                    // Verificar si hay imagen, si no, usar una imagen por defecto
+                    const imagenSrc = producto.imagen ? `../../public/img/productos/${producto.imagen}` : '../../public/img/producto-default.jpg';
+                    
+                    // Verificar si el producto es recargable
+                    const esRecargable = producto.es_recargable == 1;
+                    const recargaBadge = esRecargable ? '<span class="recarga-badge">Recargable</span>' : '';
+                    const botonRecarga = esRecargable ? `<button class="btn-recarga" onclick="abrirModalRecarga(${producto.id})">Solicitar Recarga</button>` : '';
+                    
+                    productoCard.innerHTML = `
+                        <img src="${imagenSrc}" alt="${producto.nombre}" class="producto-img">
+                        <div class="producto-info">
+                            <h3 class="producto-nombre">${producto.nombre}${recargaBadge}</h3>
+                            <p class="producto-categoria">${producto.categoria_nombre}</p>
+                            <p class="producto-precio">$${parseFloat(producto.precio).toFixed(2)}</p>
+                            <p class="producto-stock">${producto.stock > 0 ? `Stock: ${producto.stock}` : 'Sin stock'}</p>
+                            <div class="cantidad-control">
+                                <button class="cantidad-btn" onclick="decrementarCantidad(${producto.id})">-</button>
+                                <input type="number" id="cantidad-${producto.id}" class="cantidad-input" value="1" min="1" max="${producto.stock}">
+                                <button class="cantidad-btn" onclick="incrementarCantidad(${producto.id}, ${producto.stock})">+</button>
+                            </div>
+                            <button class="btn-agregar" onclick="agregarAlCarrito(${producto.id})" ${producto.stock <= 0 ? 'disabled' : ''}>
+                                ${producto.stock > 0 ? 'Agregar al Carrito' : 'Sin Stock'}
+                            </button>
+                            ${botonRecarga}
+                        </div>
+                    `;
+                    
+                    productosGrid.appendChild(productoCard);
+                }
+            }
+            
+            // Generar paginación
+            function generarPaginacion() {
+                paginationContainer.innerHTML = '';
+                
+                if (totalPaginas <= 1) return;
+                
+                // Botón anterior
+                if (paginaActual > 1) {
+                    const btnAnterior = document.createElement('button');
+                    btnAnterior.className = 'pagination-btn';
+                    btnAnterior.textContent = 'Anterior';
+                    btnAnterior.addEventListener('click', () => cambiarPagina(paginaActual - 1));
+                    paginationContainer.appendChild(btnAnterior);
+                }
+                
+                // Botones de páginas
+                for (let i = 1; i <= totalPaginas; i++) {
+                    const btnPagina = document.createElement('button');
+                    btnPagina.className = `pagination-btn ${i === paginaActual ? 'active' : ''}`;
+                    btnPagina.textContent = i;
+                    btnPagina.addEventListener('click', () => cambiarPagina(i));
+                    paginationContainer.appendChild(btnPagina);
+                }
+                
+                // Botón siguiente
+                if (paginaActual < totalPaginas) {
+                    const btnSiguiente = document.createElement('button');
+                    btnSiguiente.className = 'pagination-btn';
+                    btnSiguiente.textContent = 'Siguiente';
+                    btnSiguiente.addEventListener('click', () => cambiarPagina(paginaActual + 1));
+                    paginationContainer.appendChild(btnSiguiente);
+                }
+            }
+            
+            // Cambiar página
+            function cambiarPagina(pagina) {
+                paginaActual = pagina;
+                mostrarProductos();
+                generarPaginacion();
+                window.scrollTo(0, 0);
+            }
+            
+            // Decrementar cantidad
+            window.decrementarCantidad = function(productoId) {
+                const input = document.getElementById(`cantidad-${productoId}`);
+                let cantidad = parseInt(input.value);
+                if (cantidad > 1) {
+                    input.value = cantidad - 1;
+                }
+            };
+            
+            // Incrementar cantidad
+            window.incrementarCantidad = function(productoId, stockMaximo) {
+                const input = document.getElementById(`cantidad-${productoId}`);
+                let cantidad = parseInt(input.value);
+                if (cantidad < stockMaximo) {
+                    input.value = cantidad + 1;
+                }
+            };
+            
+            // Agregar al carrito
+            window.agregarAlCarrito = function(productoId) {
+                const cantidadInput = document.getElementById(`cantidad-${productoId}`);
+                const cantidad = parseInt(cantidadInput.value);
+                
+                // Buscar el producto
+                const producto = productos.find(p => p.id == productoId);
+                
+                if (!producto) return;
+                
+                // Verificar si ya está en el carrito
+                const itemExistente = carrito.find(item => item.id == productoId);
+                
+                if (itemExistente) {
+                    // Verificar que no exceda el stock disponible
+                    if (itemExistente.cantidad + cantidad > producto.stock) {
+                        alert(`No hay suficiente stock. Stock disponible: ${producto.stock}`);
+                        return;
+                    }
+                    itemExistente.cantidad += cantidad;
+                } else {
+                    carrito.push({
+                        id: producto.id,
+                        nombre: producto.nombre,
+                        precio: parseFloat(producto.precio),
+                        cantidad: cantidad,
+                        stock: producto.stock,
+                        imagen: producto.imagen,
+                        categoria: producto.categoria_nombre
+                    });
+                }
+                
+                // Actualizar contador del carrito
+                actualizarContadorCarrito();
+                
+                // Guardar carrito en localStorage
+                guardarCarritoEnLocalStorage();
+                
+                // Mostrar mensaje de éxito
+                alert(`${producto.nombre} agregado al carrito`);
+            };
+            
+            // Actualizar contador del carrito
+            function actualizarContadorCarrito() {
+                const totalItems = carrito.reduce((total, item) => total + item.cantidad, 0);
+                cartCount.textContent = totalItems;
+            }
+            
+            // Guardar carrito en localStorage
+            function guardarCarritoEnLocalStorage() {
+                localStorage.setItem('carrito', JSON.stringify(carrito));
+            }
+            
+            // Cargar carrito desde localStorage
+            function cargarCarritoDesdeLocalStorage() {
+                const carritoGuardado = localStorage.getItem('carrito');
+                if (carritoGuardado) {
+                    carrito = JSON.parse(carritoGuardado);
+                    actualizarContadorCarrito();
+                }
+            }
+            
+            // Mostrar carrito
+            function mostrarCarrito() {
+                cartItems.innerHTML = '';
+                
+                if (carrito.length === 0) {
+                    cartItems.innerHTML = '<div class="empty-cart">Tu carrito está vacío</div>';
+                    totalAmount.textContent = '$0.00';
+                    btnCheckout.disabled = true;
+                    return;
+                }
+                
+                let total = 0;
+                
+                carrito.forEach(item => {
+                    const subtotal = item.precio * item.cantidad;
+                    total += subtotal;
+                    
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'cart-item';
+                    itemElement.innerHTML = `
+                        <div class="cart-item-info">
+                            <h4 class="cart-item-name">${item.nombre}</h4>
+                            <span class="cart-item-price">$${item.precio.toFixed(2)} x ${item.cantidad}</span>
+                        </div>
+                        <div class="cart-item-quantity">
+                            <button onclick="decrementarCarrito(${item.id})">-</button>
+                            <span>${item.cantidad}</span>
+                            <button onclick="incrementarCarrito(${item.id})">+</button>
+                        </div>
+                        <span class="cart-item-remove" onclick="eliminarDelCarrito(${item.id})">&times;</span>
+                    `;
+                    
+                    cartItems.appendChild(itemElement);
+                });
+                
+                totalAmount.textContent = `$${total.toFixed(2)}`;
+                btnCheckout.disabled = false;
+            }
+            
+            // Decrementar cantidad en carrito
+            window.decrementarCarrito = function(productoId) {
+                const item = carrito.find(item => item.id == productoId);
+                if (item && item.cantidad > 1) {
+                    item.cantidad--;
+                    actualizarContadorCarrito();
+                    guardarCarritoEnLocalStorage();
+                    mostrarCarrito();
+                }
+            };
+            
+            // Incrementar cantidad en carrito
+            window.incrementarCarrito = function(productoId) {
+                const item = carrito.find(item => item.id == productoId);
+                if (item && item.cantidad < item.stock) {
+                    item.cantidad++;
+                    actualizarContadorCarrito();
+                    guardarCarritoEnLocalStorage();
+                    mostrarCarrito();
+                }
+            };
+            
+            // Eliminar del carrito
+            window.eliminarDelCarrito = function(productoId) {
+                carrito = carrito.filter(item => item.id != productoId);
+                actualizarContadorCarrito();
+                guardarCarritoEnLocalStorage();
+                mostrarCarrito();
+            };
+            
+            // Abrir modal de recarga
+            window.abrirModalRecarga = function(productoId) {
+                // Verificar sesión en tiempo real
+                fetch('../../controller/c_usuarios.php?action=check_session')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.logged_in) {
+                        alert('Debe iniciar sesión para solicitar una recarga');
+                        window.location.href = '../auth/v_login.html';
+                        return;
+                    }
+                    
+                    // Buscar el producto
+                    const producto = productos.find(p => p.id == productoId);
+                    if (!producto) return;
+                    
+                    productoRecargaActual = producto;
+                    precioPorLitro = parseFloat(producto.precio);
+                    
+                    // Mostrar información del producto
+                    recargaInfo.innerHTML = `
+                        <div style="margin-bottom: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+                            <h4>${producto.nombre}</h4>
+                            <p><strong>Categoría:</strong> ${producto.categoria_nombre}</p>
+                            <p><strong>Precio por litro:</strong> $${precioPorLitro.toFixed(2)}</p>
+                            <p style="color: #666; font-size: 14px;">Solicita la recarga de este producto especificando la cantidad en litros que necesitas.</p>
+                        </div>
+                    `;
+                    
+                    // Establecer el ID del producto en el formulario
+                    document.getElementById('producto-recarga-id').value = productoId;
+                    
+                    // Resetear formulario
+                    cantidadLitros.value = 1;
+                    document.getElementById('notas-recarga').value = '';
+                    
+                    // Calcular precio inicial
+                    calcularPrecioRecarga();
+                    
+                    // Ocultar alertas
+                    alertRecargaSuccess.style.display = 'none';
+                    alertRecargaDanger.style.display = 'none';
+                    
+                    // Mostrar modal
+                    recargaModal.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error al verificar sesión:', error);
+                    alert('Error al verificar la sesión. Inténtelo de nuevo.');
+                });
+            };
+            
+            // Calcular precio de recarga
+            function calcularPrecioRecarga() {
+                const litros = parseFloat(cantidadLitros.value) || 0;
+                const total = litros * precioPorLitro;
+                precioTotalRecarga.textContent = `$${total.toFixed(2)}`;
+            }
+            
+            // Decrementar litros
+            window.decrementarLitros = function() {
+                let cantidad = parseFloat(cantidadLitros.value);
+                if (cantidad > 0.5) {
+                    cantidadLitros.value = (cantidad - 0.5).toFixed(1);
+                    calcularPrecioRecarga();
+                }
+            };
+            
+            // Incrementar litros
+            window.incrementarLitros = function() {
+                let cantidad = parseFloat(cantidadLitros.value);
+                if (cantidad < 10) {
+                    cantidadLitros.value = (cantidad + 0.5).toFixed(1);
+                    calcularPrecioRecarga();
+                }
+            };
+            
+            // Procesar solicitud de recarga
+            function procesarRecarga(event) {
+                event.preventDefault();
+                
+                // Verificar sesión en tiempo real
+                fetch('../../controller/c_usuarios.php?action=check_session')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.logged_in) {
+                        alert('Debe iniciar sesión para solicitar una recarga');
+                        window.location.href = '../auth/v_login.html';
+                        return;
+                    }
+                    
+                    // Ocultar alertas previas
+                    alertRecargaSuccess.style.display = 'none';
+                    alertRecargaDanger.style.display = 'none';
+                    
+                    // Obtener datos del formulario
+                    const formData = new FormData(recargaForm);
+                    
+                    // Calcular precio total
+                    const litros = parseFloat(cantidadLitros.value);
+                    const precioTotal = litros * precioPorLitro;
+                    formData.append('precio_total', precioTotal.toFixed(2));
+                    
+                    // Enviar petición al servidor
+                    fetch('../../controller/c_recargas.php?action=crear', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Mostrar mensaje de éxito
+                            alertRecargaSuccess.textContent = data.success;
+                            alertRecargaSuccess.style.display = 'block';
+                            
+                            // Cerrar modal después de 2 segundos
+                            setTimeout(function() {
+                                recargaModal.style.display = 'none';
+                            }, 2000);
+                        } else if (data.error) {
+                            // Mostrar mensaje de error
+                            alertRecargaDanger.textContent = data.error;
+                            alertRecargaDanger.style.display = 'block';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alertRecargaDanger.textContent = 'Error al procesar la solicitud. Inténtelo de nuevo.';
+                        alertRecargaDanger.style.display = 'block';
+                    });
+                })
+                .catch(error => {
+                    console.error('Error al verificar sesión:', error);
+                    alert('Error al verificar la sesión. Inténtelo de nuevo.');
+                });
+            }
+            
+            // Procesar checkout
+            function procesarCheckout(event) {
+                event.preventDefault();
+                
+                // Verificar sesión en tiempo real
+                fetch('../../controller/c_usuarios.php?action=check_session')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.logged_in) {
+                        alert('Debe iniciar sesión para realizar un pedido');
+                        window.location.href = '../auth/v_login.html';
+                        return;
+                    }
+                    
+                    // Ocultar alertas previas
+                    alertSuccess.style.display = 'none';
+                    alertDanger.style.display = 'none';
+                    
+                    // Obtener datos del formulario
+                    const formData = new FormData(checkoutForm);
+                    
+                    // Transformar items del carrito al formato esperado por el backend
+                    const itemsParaBackend = carrito.map(item => ({
+                        producto_id: item.id,
+                        cantidad: item.cantidad
+                    }));
+                    
+                    // Agregar items del carrito
+                    formData.append('items', JSON.stringify(itemsParaBackend));
+                    
+                    // Enviar petición al servidor
+                    fetch('../../controller/c_pedidos.php?action=crear', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Mostrar mensaje de éxito
+                            alertSuccess.textContent = data.success;
+                            alertSuccess.style.display = 'block';
+                            
+                            // Limpiar carrito
+                            carrito = [];
+                            actualizarContadorCarrito();
+                            guardarCarritoEnLocalStorage();
+                            
+                            // Redireccionar después de 2 segundos
+                            setTimeout(function() {
+                                window.location.href = 'v_perfil.html';
+                            }, 2000);
+                        } else if (data.error) {
+                            // Mostrar mensaje de error
+                            alertDanger.textContent = data.error;
+                            alertDanger.style.display = 'block';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alertDanger.textContent = 'Error al procesar la solicitud. Inténtelo de nuevo.';
+                        alertDanger.style.display = 'block';
+                    });
+                })
+                .catch(error => {
+                    console.error('Error al verificar sesión:', error);
+                    alert('Error al verificar la sesión. Inténtelo de nuevo.');
+                });
+            }
+            
+            // Eventos
+            categoriaFilter.addEventListener('change', function() {
+                filtroCategoria = this.value;
+                filtroBusqueda = '';
+                searchInput.value = '';
+                paginaActual = 1;
+                cargarProductos();
+            });
+            
+            ordenFilter.addEventListener('change', function() {
+                ordenSeleccionado = this.value;
+                ordenarProductos();
+                mostrarProductos();
+                generarPaginacion();
+            });
+            
+            searchBtn.addEventListener('click', function() {
+                filtroBusqueda = searchInput.value.trim();
+                filtroCategoria = '';
+                categoriaFilter.value = '';
+                paginaActual = 1;
+                cargarProductos();
+            });
+            
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchBtn.click();
+                }
+            });
+            
+            cartIcon.addEventListener('click', function() {
+                mostrarCarrito();
+                cartModal.style.display = 'block';
+            });
+            
+            closeCart.addEventListener('click', function() {
+                cartModal.style.display = 'none';
+            });
+            
+            btnCheckout.addEventListener('click', function() {
+                // Verificar sesión en tiempo real
+                fetch('../../controller/c_usuarios.php?action=check_session')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.logged_in) {
+                        alert('Debe iniciar sesión para realizar un pedido');
+                        window.location.href = '../auth/v_login.html';
+                        return;
+                    }
+                    
+                    cartModal.style.display = 'none';
+                    checkoutModal.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error al verificar sesión:', error);
+                    alert('Error al verificar la sesión. Inténtelo de nuevo.');
+                });
+            });
+            
+            closeCheckout.addEventListener('click', function() {
+                checkoutModal.style.display = 'none';
+            });
+            
+            checkoutForm.addEventListener('submit', procesarCheckout);
+            
+            // Event listeners para modal de recarga
+            closeRecarga.addEventListener('click', function() {
+                recargaModal.style.display = 'none';
+            });
+            
+            recargaForm.addEventListener('submit', procesarRecarga);
+            
+            // Calcular precio automáticamente cuando cambie la cantidad
+            cantidadLitros.addEventListener('input', calcularPrecioRecarga);
+            
+            // Cerrar modales al hacer clic fuera de ellos
+            window.addEventListener('click', function(event) {
+                if (event.target === cartModal) {
+                    cartModal.style.display = 'none';
+                }
+                if (event.target === checkoutModal) {
+                    checkoutModal.style.display = 'none';
+                }
+                if (event.target === recargaModal) {
+                    recargaModal.style.display = 'none';
+                }
+            });
+            
+            // Función para obtener parámetros de URL
+            function obtenerParametroURL(nombre) {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get(nombre);
+            }
+            
+            // Inicialización
+            verificarSesion();
+            cargarCategorias();
+            
+            // Verificar si hay parámetro de categoría en la URL
+            const categoriaURL = obtenerParametroURL('categoria');
+            if (categoriaURL) {
+                filtroCategoria = categoriaURL;
+                // Esperar a que se carguen las categorías para seleccionar la correcta
+                setTimeout(() => {
+                    categoriaFilter.value = categoriaURL;
+                    cargarProductos();
+                }, 500);
+            } else {
+                cargarProductos();
+            }
+            
+            cargarCarritoDesdeLocalStorage();
+        });
+    </script>
+</body>
+</html>

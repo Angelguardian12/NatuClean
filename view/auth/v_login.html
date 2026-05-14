@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesion - NatuClean</title>
+    <link rel="stylesheet" href="../../public/css/style.css">
+    <script src="../../public/components/h&f.js"></script>
+    <link rel="stylesheet" href="../../public/css/login.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <main class="container">
+        <div class="login-container">
+            <h2>Iniciar Sesion</h2>
+            
+            <div id="alert-success" class="alert alert-success"></div>
+            <div id="alert-danger" class="alert alert-danger"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Contrasena</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn-login">Iniciar Sesion</button>
+            </form>
+            
+            <div class="login-links">
+                <a href="v_register.html">¿No tienes cuenta? Registrate</a>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="../../public/components/login.js"></script>
+</body>
+</html>
