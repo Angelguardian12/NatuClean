@@ -1,0 +1,31 @@
+[2026-12-05 15:17:55] [INFO] ==== Inicio de restauracion ====
+[2026-12-05 15:17:55] [INFO] Respaldo: natuclean_20261205_151701.sql.gz  ->  base destino: natuclean
+[2026-12-05 15:17:55] [OK] Huella SHA-256 verificada
+[2026-12-05 15:17:55] [OK] Importacion terminada en 0.035 s
+[2026-12-05 15:17:55] [OK]   tbl_categorias: 5 filas (esperadas 5)
+[2026-12-05 15:17:55] [OK]   tbl_detalles_pedido: 6 filas (esperadas 6)
+[2026-12-05 15:17:55] [OK]   tbl_pedidos: 4 filas (esperadas 4)
+[2026-12-05 15:17:55] [OK]   tbl_productos: 9 filas (esperadas 9)
+[2026-12-05 15:17:55] [OK]   tbl_usuarios: 7 filas (esperadas 7)
+[2026-12-05 15:17:55] [OK] Comprobacion de la app (http://127.0.0.1:8080/NatuClean_SeguridadGrupal): HTTP 200
+[2026-12-05 15:17:55] [INFO] ------ Metricas ------
+[2026-12-05 15:17:55] [INFO] Tiempo de restauracion (importar + verificar): 0.080 s
+[2026-12-05 15:17:55] [INFO] RTO medido (desde la caida hasta el servicio restablecido): 0.143 s
+[2026-12-05 15:17:55] [INFO] Punto de recuperacion (RPO): datos al 2026-12-05 15:17:01
+[2026-12-05 15:17:55] [INFO] ==== Fin de restauracion ====
+[2026-12-05 15:17:55] [INFO] ==== Inicio de restauracion ====
+[2026-12-05 15:17:55] [INFO] Respaldo: natuclean_20261205_151701.sql.gz  ->  base destino: natuclean_prueba
+[2026-12-05 15:17:55] [OK] Huella SHA-256 verificada
+[2026-12-05 15:17:55] [OK] Importacion terminada en 0.037 s
+[2026-12-05 15:17:55] [OK]   tbl_categorias: 5 filas (esperadas 5)
+[2026-12-05 15:17:55] [OK]   tbl_detalles_pedido: 6 filas (esperadas 6)
+[2026-12-05 15:17:55] [OK]   tbl_pedidos: 4 filas (esperadas 4)
+[2026-12-05 15:17:55] [OK]   tbl_productos: 9 filas (esperadas 9)
+[2026-12-05 15:17:55] [OK]   tbl_usuarios: 7 filas (esperadas 7)
+[2026-12-05 15:17:55] [INFO] ------ Metricas ------
+[2026-12-05 15:17:55] [INFO] Tiempo de restauracion (importar + verificar): 0.037 s
+[2026-12-05 15:17:55] [INFO] Punto de recuperacion (RPO): datos al 2026-12-05 15:17:01
+[2026-12-05 15:17:55] [INFO] ==== Fin de restauracion ====
+[2026-12-05 15:17:55] [INFO] ==== Inicio de restauracion ====
+[2026-12-05 15:17:55] [INFO] Respaldo: alterado.sql.gz  ->  base destino: natuclean
+[2026-12-05 15:17:55] [ERROR] La huella SHA-256 no coincide: el respaldo fue alterado o esta danado.

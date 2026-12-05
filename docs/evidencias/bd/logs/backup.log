@@ -1,0 +1,16 @@
+[2026-12-05 15:16:44] [INFO] ==== Inicio de respaldo de 'natuclean' (127.0.0.1:3306) ====
+[2026-12-05 15:16:44] [OK] Respaldo creado: natuclean_20261205_151644_inicial.sql.gz (4.0K, 5 tablas)
+[2026-12-05 15:16:44] [INFO] SHA-256: 7f9b9b5589dcbe18aebae68459be86cae959f633286320f692afd6ecab60be0b
+[2026-12-05 15:16:44] [INFO] Duracion del respaldo: 0.057 s
+[2026-12-05 15:16:44] [INFO] Rotacion: 0 respaldo(s) con mas de 7 dias eliminados
+[2026-12-05 15:16:44] [INFO] Respaldos disponibles: 1
+[2026-12-05 15:16:44] [INFO] ==== Fin de respaldo ====
+[2026-12-05 15:17:01] [INFO] ==== Inicio de respaldo de 'natuclean' (127.0.0.1:3306) ====
+[2026-12-05 15:17:01] [OK] Respaldo creado: natuclean_20261205_151701.sql.gz (4.0K, 5 tablas)
+[2026-12-05 15:17:01] [INFO] SHA-256: d9527596cb0930356ae273e6f2ec5e8c8ff47e8aa1c0e34a0e197c04a86e295b
+[2026-12-05 15:17:01] [INFO] Duracion del respaldo: 0.088 s
+[2026-12-05 15:17:01] [INFO] Rotacion: 0 respaldo(s) con mas de 7 dias eliminados
+[2026-12-05 15:17:01] [INFO] Respaldos disponibles: 2
+[2026-12-05 15:17:01] [INFO] ==== Fin de respaldo ====
+[2026-12-05 15:17:55] [INFO] ==== Inicio de respaldo de 'no_existe' (127.0.0.1:3306) ====
+[2026-12-05 15:17:55] [ERROR] La base 'no_existe' no existe o el servidor no responde. Respaldo cancelado.
