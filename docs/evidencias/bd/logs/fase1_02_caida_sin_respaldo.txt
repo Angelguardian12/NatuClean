@@ -1,0 +1,49 @@
+### FASE 1 - SIMULACION DE PERDIDA DE LA BASE (ANTES)
+
+# 4) Incidente simulado: se pierde la base de datos (DROP DATABASE)
+lab@natuclean:~/NatuClean_SeguridadGrupal$ date "+Caida: %H:%M:%S"; mysql -u root -e "DROP DATABASE natuclean;"
+Caida: 15:16:44
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root -e "SHOW DATABASES;"
+Database
+information_schema
+mysql
+performance_schema
+sys
+
+# 5) Efecto en la aplicacion
+lab@natuclean:~/NatuClean_SeguridadGrupal$ curl -s -o /dev/null -w "Catalogo publico -> HTTP %{http_code}\n" "$APP/controller/c_productos.php?action=obtener_activos"
+Catalogo publico -> HTTP 500
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ curl -s -o /dev/null -w "Login admin      -> HTTP %{http_code}\n" -X POST -d "username=admin&password=password" "$APP/controller/c_usuarios.php?action=login"
+Login admin      -> HTTP 500
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ grep -o "PHP Fatal error.*Unknown database .natuclean." /tmp/php.log | tail -1
+PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown database 'natuclean'
+
+# 6) Intento de recuperacion: no hay respaldos; lo unico disponible es el volcado original del repositorio
+lab@natuclean:~/NatuClean_SeguridadGrupal$ ls ~/natuclean_backups 2>&1; ls -l database/
+ls: cannot access '/home/user/natuclean_backups': No such file or directory
+total 12
+-rw-r--r-- 1 root root 9928 Dec  5 15:13 natuclean (1).sql
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ sed -n 6p "database/natuclean (1).sql"
+-- Tiempo de generación: 22-07-2025 a las 23:50:00
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ T0=$(date +%s%3N); mysql -u root -e "CREATE DATABASE natuclean CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" && mysql -u root natuclean < "database/natuclean (1).sql"; T1=$(date +%s%3N); echo "Reimportacion del volcado: $((T1-T0)) ms"
+Reimportacion del volcado: 67 ms
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ curl -s -o /dev/null -w "Catalogo publico -> HTTP %{http_code}\n" "$APP/controller/c_productos.php?action=obtener_activos"
+Catalogo publico -> HTTP 200
+
+# 7) Resultado: la app vuelve, pero con los datos de julio de 2025
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root natuclean -e "SELECT id,username FROM tbl_usuarios WHERE username LIKE \"cliente_demo%\"; SELECT (SELECT COUNT(*) FROM tbl_usuarios) usuarios,(SELECT COUNT(*) FROM tbl_pedidos) pedidos,(SELECT COUNT(*) FROM tbl_detalles_pedido) detalles;"
+usuarios	pedidos	detalles
+5	2	2
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ curl -s -X POST -d "username=cliente_demo1&password=Demo123!" "$APP/controller/c_usuarios.php?action=login"; echo
+{"error":"Usuario no encontrado."}
+
+# Conclusion: sin respaldos se perdieron 2 clientes, 2 pedidos y 4 detalles creados despues del volcado.
+# El punto de recuperacion es el 22-07-2025 (RPO sin limite) y la recuperacion es manual, sin verificacion
+# de integridad ni procedimiento escrito; el RTO depende de que alguien encuentre el archivo correcto.
