@@ -1,0 +1,10 @@
+# Copiar como scripts/db.conf y ajustar. db.conf no se sube al repositorio.
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASS=
+DB_NAME=natuclean
+# Carpeta de respaldos fuera de htdocs (en Windows/Git Bash: /c/natuclean_backups)
+BACKUP_DIR="$HOME/natuclean_backups"
+RETENCION_DIAS=7
+APP_URL=http://localhost/NatuClean_SeguridadGrupal
