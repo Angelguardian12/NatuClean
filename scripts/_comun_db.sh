@@ -77,7 +77,9 @@ log() {
     echo "$linea" >> "$LOG_FILE"
 }
 
-sql() { "$MYSQL_BIN" "${CONN_ARGS[@]}" -N -B -e "$1" 2>&1; }
+# En Windows mysql.exe termina las lineas con \r\n: se quita el \r para que
+# los nombres de tabla no lleguen con un caracter extra.
+sql() { "$MYSQL_BIN" "${CONN_ARGS[@]}" -N -B -e "$1" 2>&1 | tr -d '\r'; }
 
 bd_existe() {
     [ "$(sql "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='$1';")" = "1" ]
@@ -97,7 +99,16 @@ sha256_de() {
 }
 
 # Estado HTTP del endpoint publico del catalogo (000 si no responde)
+# Con display_errors activo (por defecto en XAMPP) PHP puede devolver 200
+# aunque haya un error fatal, por eso tambien se revisa el contenido.
 estado_app() {
     command -v curl >/dev/null 2>&1 || { echo "sin-curl"; return; }
-    curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$APP_URL/controller/c_productos.php?action=obtener_activos"
+    local tmp codigo
+    tmp=$(mktemp)
+    codigo=$(curl -s -o "$tmp" -w '%{http_code}' --max-time 5 "$APP_URL/controller/c_productos.php?action=obtener_activos")
+    if [ "$codigo" = "200" ] && grep -qiE "fatal error|uncaught|unknown database" "$tmp"; then
+        codigo="200 con error fatal de PHP (servicio caido)"
+    fi
+    rm -f "$tmp"
+    echo "$codigo"
 }

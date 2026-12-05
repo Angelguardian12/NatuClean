@@ -63,6 +63,10 @@ t0=$(ahora_ms)
 
 # 2) Recrear la base e importar. Si el destino no es la base original se
 #    reescriben las lineas CREATE DATABASE / USE del volcado.
+if ! bd_existe information_schema; then
+    log ERROR "No hay conexion con MariaDB/MySQL ($DB_HOST:$DB_PORT). Encienda MySQL en XAMPP."
+    exit 1
+fi
 sql "DROP DATABASE IF EXISTS \`$DESTINO\`; CREATE DATABASE \`$DESTINO\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" >>"$LOG_FILE"
 if ! gzip -dc "$ARCHIVO" \
      | sed -e "s/^CREATE DATABASE .*\`$DB_NAME\`.*;\$//" -e "s/^USE \`$DB_NAME\`;/USE \`$DESTINO\`;/" \
@@ -77,6 +81,7 @@ log OK "Importacion terminada en $(segundos $(( t1 - t0 )))"
 ERRORES=0
 if [ -f "$ARCHIVO.manifest" ]; then
     while read -r tabla filas; do
+        tabla=${tabla%$'\r'}; filas=${filas%$'\r'}
         case "$tabla" in \#*|'') continue;; esac
         actual=$(sql "SELECT COUNT(*) FROM \`$DESTINO\`.\`$tabla\`;")
         if [ "$actual" = "$filas" ]; then
