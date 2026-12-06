@@ -1,0 +1,38 @@
+### PRUEBAS ADICIONALES DE LA RESTAURACION
+
+# 9) Restauracion de prueba en otra base, sin tocar la que esta en uso
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash scripts/restore_db.sh --ultimo --si --destino natuclean_prueba
+[2026-12-05 15:17:55] [INFO] ==== Inicio de restauracion ====
+[2026-12-05 15:17:55] [INFO] Respaldo: natuclean_20261205_151701.sql.gz  ->  base destino: natuclean_prueba
+[2026-12-05 15:17:55] [OK] Huella SHA-256 verificada
+[2026-12-05 15:17:55] [OK] Importacion terminada en 0.037 s
+[2026-12-05 15:17:55] [OK]   tbl_categorias: 5 filas (esperadas 5)
+[2026-12-05 15:17:55] [OK]   tbl_detalles_pedido: 6 filas (esperadas 6)
+[2026-12-05 15:17:55] [OK]   tbl_pedidos: 4 filas (esperadas 4)
+[2026-12-05 15:17:55] [OK]   tbl_productos: 9 filas (esperadas 9)
+[2026-12-05 15:17:55] [OK]   tbl_usuarios: 7 filas (esperadas 7)
+[2026-12-05 15:17:55] [INFO] ------ Metricas ------
+[2026-12-05 15:17:55] [INFO] Tiempo de restauracion (importar + verificar): 0.037 s
+[2026-12-05 15:17:55] [INFO] Punto de recuperacion (RPO): datos al 2026-12-05 15:17:01
+[2026-12-05 15:17:55] [INFO] ==== Fin de restauracion ====
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root -e "SHOW DATABASES LIKE \"natuclean%\"; DROP DATABASE natuclean_prueba;"
+Database (natuclean%)
+natuclean
+natuclean_prueba
+
+# 10) Un respaldo alterado se rechaza antes de tocar la base
+lab@natuclean:~/NatuClean_SeguridadGrupal$ U=$(ls -t ~/natuclean_backups/*.sql.gz | head -1); cp "$U" /tmp/alterado.sql.gz && cp "$U.sha256" /tmp/alterado.sql.gz.sha256 && printf "x" >> /tmp/alterado.sql.gz
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash scripts/restore_db.sh /tmp/alterado.sql.gz --si; echo "codigo de salida: $?"
+[2026-12-05 15:17:55] [INFO] ==== Inicio de restauracion ====
+[2026-12-05 15:17:55] [INFO] Respaldo: alterado.sql.gz  ->  base destino: natuclean
+[2026-12-05 15:17:55] [ERROR] La huella SHA-256 no coincide: el respaldo fue alterado o esta danado.
+codigo de salida: 1
+
+# 11) Si la base no existe, el respaldo no genera un archivo vacio
+lab@natuclean:~/NatuClean_SeguridadGrupal$ DB_NAME=no_existe bash scripts/backup_db.sh; echo "codigo de salida: $?"
+[2026-12-05 15:17:55] [INFO] ==== Inicio de respaldo de 'no_existe' (127.0.0.1:3306) ====
+[2026-12-05 15:17:55] [ERROR] La base 'no_existe' no existe o el servidor no responde. Respaldo cancelado.
+codigo de salida: 1
+
