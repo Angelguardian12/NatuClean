@@ -1,0 +1,13 @@
+[2026-12-05 15:17:55] [INFO] ==== Simulacion de caida de la base de datos ====
+[2026-12-05 15:17:55] [INFO] Estado previo de 'natuclean':
+[2026-12-05 15:17:55] [INFO]   tbl_categorias: 5 filas
+[2026-12-05 15:17:55] [INFO]   tbl_detalles_pedido: 8 filas
+[2026-12-05 15:17:55] [INFO]   tbl_pedidos: 5 filas
+[2026-12-05 15:17:55] [INFO]   tbl_productos: 9 filas
+[2026-12-05 15:17:55] [INFO]   tbl_usuarios: 8 filas
+[2026-12-05 15:17:55] [INFO] App antes de la caida: HTTP 200
+[2026-12-05 15:17:55] [WARN] INCIDENTE: base 'natuclean' eliminada a las 2026-12-05 15:17:55
+[2026-12-05 15:17:55] [INFO] Bases presentes ahora: information_schema mysql performance_schema sys 
+[2026-12-05 15:17:55] [INFO] App despues de la caida: HTTP 500
+[2026-12-05 15:17:55] [INFO] Respaldos disponibles en /home/user/natuclean_backups: 2
+[2026-12-05 15:17:55] [INFO] ==== Fin de la simulacion ====
