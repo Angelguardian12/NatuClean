@@ -1,0 +1,92 @@
+%% NatuClean - Diagrama de flujo de datos STRIDE con limites de confianza (v1.0-vulnerable)
+%% Importar en draw.io: Organizar > Insertar > Avanzado > Mermaid (ver docs/02_stride_riesgos.md, seccion 6)
+%% Etiquetas [S T R I D E] = categorias de amenaza; Rxx = ID en la Matriz de Riesgos inicial
+flowchart LR
+
+    subgraph EXT["ZONA NO CONFIABLE - Internet / red local"]
+        direction TB
+        U(["Usuario legitimo<br/>cliente / admin"])
+        ATK(["Atacante externo<br/>JMeter, Hydra, scripts"])
+    end
+
+    subgraph TB1["TB1 - Navegador del usuario"]
+        direction TB
+        VIEWS["Vistas HTML<br/>view/auth, view/client, view/admin"]
+        JS["public/components/*.js<br/>login.js, session.js"]
+        CK[("Cookies<br/>PHPSESSID, user_role,<br/>username, user_logged_in")]
+    end
+
+    subgraph TB2["TB2 - Servidor XAMPP: Apache 2.4 + PHP 8.2"]
+        direction TB
+        APACHE["Apache - pool de trabajadores<br/>[D] R02 R03"]
+        LOGIN["c_usuarios.php?action=login<br/>m_usuarios.php autenticar<br/>[S E D R I] R01 R02"]
+        REG["c_usuarios.php?action=register<br/>[D T] R08"]
+        LEG["model/m_login.php GET legado<br/>[I D] R12"]
+        PROD["c_productos.php?action=obtener_todos / buscar<br/>publico, sin paginacion<br/>[D] R03 R09"]
+        ADMIN["c_productos.php aplicar_iva_global<br/>c_usuarios.php eliminar<br/>[T R] R10"]
+        REP["c_reportes.php?action=reporte_ventas<br/>m_reportes.php + FPDF<br/>[D E] R05"]
+        PED["c_pedidos.php?action=crear<br/>[T D] R13"]
+        NOLOG{{"Sin registro de eventos<br/>[R] R04"}}
+    end
+
+    subgraph TB3["TB3 - Base de datos MariaDB 10.4"]
+        direction TB
+        DB[("BD natuclean<br/>tbl_usuarios, tbl_productos,<br/>tbl_pedidos, tbl_detalles_pedido<br/>conexion root sin clave<br/>[D T E] R11")]
+        DUMP[("Volcado manual unico<br/>database/natuclean (1).sql<br/>[D] R06")]
+    end
+
+    subgraph TB4["TB4 - Sistema de archivos del servidor"]
+        direction TB
+        SESS[("Sesiones PHP sess_*<br/>[S D] R07")]
+        IMG[("public/img/productos/<br/>[D] R16")]
+        FPDF[("fpdf182/ no versionada<br/>[D] R14")]
+    end
+
+    U -- "HTTP :80" --> VIEWS
+    VIEWS --> JS
+    JS --> CK
+    JS -- "fetch ?action=..." --> APACHE
+    ATK -. "Peticiones directas: omite el frontend<br/>fuerza bruta e inundacion" .-> APACHE
+
+    APACHE --> LOGIN
+    APACHE --> REG
+    APACHE --> LEG
+    APACHE --> PROD
+    APACHE --> ADMIN
+    APACHE --> REP
+    APACHE --> PED
+
+    LOGIN -- "session_start en cada peticion" --> SESS
+    LEG --> SESS
+    LOGIN -- "mysqli" --> DB
+    REG -- "mysqli" --> DB
+    LEG -- "mysqli" --> DB
+    PROD -- "SHOW COLUMNS + SELECT JOIN" --> DB
+    ADMIN -- "UPDATE / DELETE CASCADE" --> DB
+    REP -- "JOIN 4 tablas, rango sin limite" --> DB
+    PED -- "transaccion de stock" --> DB
+    ADMIN -- "move_uploaded_file" --> IMG
+    REP -- "require" --> FPDF
+    DB -. "respaldo manual, sin automatizar" .-> DUMP
+
+    LOGIN -.-> NOLOG
+    ADMIN -.-> NOLOG
+    REP -.-> NOLOG
+
+    classDef untrusted fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef critical fill:#f8d7da,stroke:#c0392b,stroke-width:2px,color:#000
+    classDef high fill:#fff3cd,stroke:#d68910,color:#000
+    classDef medium fill:#e8f4fd,stroke:#2e86c1,color:#000
+    classDef store fill:#eef2f3,stroke:#566573,color:#000
+
+    class U,ATK untrusted
+    class LOGIN,PROD,NOLOG,APACHE critical
+    class REP,REG,ADMIN,DB,DUMP,SESS high
+    class LEG,PED,FPDF,IMG medium
+    class VIEWS,JS,CK store
+
+    style EXT fill:#fff5f5,stroke:#c0392b,stroke-width:2px,stroke-dasharray: 6 4
+    style TB1 fill:#ffffff,stroke:#c0392b,stroke-width:2px,stroke-dasharray: 6 4
+    style TB2 fill:#ffffff,stroke:#c0392b,stroke-width:2px,stroke-dasharray: 6 4
+    style TB3 fill:#ffffff,stroke:#c0392b,stroke-width:2px,stroke-dasharray: 6 4
+    style TB4 fill:#ffffff,stroke:#c0392b,stroke-width:2px,stroke-dasharray: 6 4

@@ -1,0 +1,65 @@
+### FASE 3 - VERIFICACION: SIMULACION DE PERDIDA Y RESTAURACION (DESPUES)
+### Fecha: 2026-12-05 15:17:54 (hora de Ecuador)
+
+# 5) Un cliente mas se registra DESPUES del ultimo respaldo (sirve para ver el RPO)
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash ~/lab/actividad.sh 3
+{"success":"Registro exitoso. Ahora puedes iniciar sesi\u00f3n.","redirect":"v_login.html"}
+{"success":"Pedido creado exitosamente.","id":5}
+
+# 6) Incidente simulado: misma perdida de la fase 1
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash scripts/simular_caida_bd.sh --si
+[2026-12-05 15:17:55] [INFO] ==== Simulacion de caida de la base de datos ====
+[2026-12-05 15:17:55] [INFO] Estado previo de 'natuclean':
+[2026-12-05 15:17:55] [INFO]   tbl_categorias: 5 filas
+[2026-12-05 15:17:55] [INFO]   tbl_detalles_pedido: 8 filas
+[2026-12-05 15:17:55] [INFO]   tbl_pedidos: 5 filas
+[2026-12-05 15:17:55] [INFO]   tbl_productos: 9 filas
+[2026-12-05 15:17:55] [INFO]   tbl_usuarios: 8 filas
+[2026-12-05 15:17:55] [INFO] App antes de la caida: HTTP 200
+[2026-12-05 15:17:55] [WARN] INCIDENTE: base 'natuclean' eliminada a las 2026-12-05 15:17:55
+[2026-12-05 15:17:55] [INFO] Bases presentes ahora: information_schema mysql performance_schema sys 
+[2026-12-05 15:17:55] [INFO] App despues de la caida: HTTP 500
+[2026-12-05 15:17:55] [INFO] Respaldos disponibles en /home/user/natuclean_backups: 2
+[2026-12-05 15:17:55] [INFO] ==== Fin de la simulacion ====
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ curl -s -o /dev/null -w "Login admin -> HTTP %{http_code}\n" -X POST -d "username=admin&password=password" "$APP/controller/c_usuarios.php?action=login"
+Login admin -> HTTP 500
+
+# 7) Recuperacion con el procedimiento del plan de contingencia
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash scripts/restore_db.sh --listar
+-rw------- 1 root root 3.1K Dec  5 15:16 /home/user/natuclean_backups/natuclean_20261205_151644_inicial.sql.gz
+-rw------- 1 root root 3.1K Dec  5 15:17 /home/user/natuclean_backups/natuclean_20261205_151701.sql.gz
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash scripts/restore_db.sh --ultimo --si
+[2026-12-05 15:17:55] [INFO] ==== Inicio de restauracion ====
+[2026-12-05 15:17:55] [INFO] Respaldo: natuclean_20261205_151701.sql.gz  ->  base destino: natuclean
+[2026-12-05 15:17:55] [OK] Huella SHA-256 verificada
+[2026-12-05 15:17:55] [OK] Importacion terminada en 0.035 s
+[2026-12-05 15:17:55] [OK]   tbl_categorias: 5 filas (esperadas 5)
+[2026-12-05 15:17:55] [OK]   tbl_detalles_pedido: 6 filas (esperadas 6)
+[2026-12-05 15:17:55] [OK]   tbl_pedidos: 4 filas (esperadas 4)
+[2026-12-05 15:17:55] [OK]   tbl_productos: 9 filas (esperadas 9)
+[2026-12-05 15:17:55] [OK]   tbl_usuarios: 7 filas (esperadas 7)
+[2026-12-05 15:17:55] [OK] Comprobacion de la app (http://127.0.0.1:8080/NatuClean_SeguridadGrupal): HTTP 200
+[2026-12-05 15:17:55] [INFO] ------ Metricas ------
+[2026-12-05 15:17:55] [INFO] Tiempo de restauracion (importar + verificar): 0.080 s
+[2026-12-05 15:17:55] [INFO] RTO medido (desde la caida hasta el servicio restablecido): 0.143 s
+[2026-12-05 15:17:55] [INFO] Punto de recuperacion (RPO): datos al 2026-12-05 15:17:01
+[2026-12-05 15:17:55] [INFO] ==== Fin de restauracion ====
+
+# 8) Comprobacion funcional
+lab@natuclean:~/NatuClean_SeguridadGrupal$ curl -s -o /dev/null -w "Catalogo publico -> HTTP %{http_code}\n" "$APP/controller/c_productos.php?action=obtener_activos"
+Catalogo publico -> HTTP 200
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ curl -s -X POST -d "username=cliente_demo1&password=Demo123!" "$APP/controller/c_usuarios.php?action=login"; echo
+{"success":"Inicio de sesi\u00f3n exitoso.","redirect":"..\/..\/index.html"}
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root natuclean -e "SELECT id,username FROM tbl_usuarios WHERE username LIKE \"cliente_demo%\"; SELECT (SELECT COUNT(*) FROM tbl_usuarios) usuarios,(SELECT COUNT(*) FROM tbl_pedidos) pedidos,(SELECT COUNT(*) FROM tbl_detalles_pedido) detalles;"
+id	username
+10	cliente_demo1
+11	cliente_demo2
+usuarios	pedidos	detalles
+7	4	6
+
+# cliente_demo1 y cliente_demo2 (antes del respaldo) se recuperan; cliente_demo3 se registro despues
+# del ultimo respaldo y se pierde: esa ventana es el RPO (en produccion, maximo 1 hora).

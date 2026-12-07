@@ -1,0 +1,71 @@
+### FASE 2/3 - RESPALDO AUTOMATICO (DESPUES) - rama con los controles
+### Fecha: 2026-12-05 15:16:44 (hora de Ecuador)
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ ls -l scripts/
+total 28
+-rwxr-xr-x 1 root root 3985 Dec  5 15:16 _comun_db.sh
+-rwxr-xr-x 1 root root 3220 Dec  5 15:16 backup_db.sh
+-rw-r--r-- 1 root root  168 Dec  5 15:13 db.conf
+-rw-r--r-- 1 root root  335 Dec  5 15:12 db.conf.example
+-rwxr-xr-x 1 root root 4954 Dec  5 15:16 restore_db.sh
+-rwxr-xr-x 1 root root 1712 Dec  5 15:12 simular_caida_bd.sh
+
+# 1) Misma operacion que en la fase 1: dos clientes nuevos con pedido
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash ~/lab/actividad.sh 1
+{"success":"Registro exitoso. Ahora puedes iniciar sesi\u00f3n.","redirect":"v_login.html"}
+{"success":"Pedido creado exitosamente.","id":3}
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash ~/lab/actividad.sh 2
+{"success":"Registro exitoso. Ahora puedes iniciar sesi\u00f3n.","redirect":"v_login.html"}
+{"success":"Pedido creado exitosamente.","id":4}
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root natuclean -e "SELECT (SELECT COUNT(*) FROM tbl_usuarios) usuarios,(SELECT COUNT(*) FROM tbl_pedidos) pedidos,(SELECT COUNT(*) FROM tbl_detalles_pedido) detalles;"
+usuarios	pedidos	detalles
+7	4	6
+
+# 2) Respaldo manual inicial
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash scripts/backup_db.sh --etiqueta inicial
+[2026-12-05 15:16:44] [INFO] ==== Inicio de respaldo de 'natuclean' (127.0.0.1:3306) ====
+[2026-12-05 15:16:44] [OK] Respaldo creado: natuclean_20261205_151644_inicial.sql.gz (4.0K, 5 tablas)
+[2026-12-05 15:16:44] [INFO] SHA-256: 7f9b9b5589dcbe18aebae68459be86cae959f633286320f692afd6ecab60be0b
+[2026-12-05 15:16:44] [INFO] Duracion del respaldo: 0.057 s
+[2026-12-05 15:16:44] [INFO] Rotacion: 0 respaldo(s) con mas de 7 dias eliminados
+[2026-12-05 15:16:44] [INFO] Respaldos disponibles: 1
+[2026-12-05 15:16:44] [INFO] ==== Fin de respaldo ====
+
+# 3) Programacion automatica con cron (en la demo cada minuto; en el plan, cada hora)
+lab@natuclean:~/NatuClean_SeguridadGrupal$ (echo "* * * * * TZ=America/Guayaquil HOME=$HOME bash $PWD/scripts/backup_db.sh >/dev/null 2>&1") | crontab - && crontab -l
+* * * * * TZ=America/Guayaquil HOME=/home/user bash /home/user/repo/scripts/backup_db.sh >/dev/null 2>&1
+
+# 4) Evidencia de que cron ejecuta el respaldo solo (sin intervencion)
+lab@natuclean:~/NatuClean_SeguridadGrupal$ tail -n 7 ~/natuclean_backups/logs/backup.log
+[2026-12-05 15:17:01] [INFO] ==== Inicio de respaldo de 'natuclean' (127.0.0.1:3306) ====
+[2026-12-05 15:17:01] [OK] Respaldo creado: natuclean_20261205_151701.sql.gz (4.0K, 5 tablas)
+[2026-12-05 15:17:01] [INFO] SHA-256: d9527596cb0930356ae273e6f2ec5e8c8ff47e8aa1c0e34a0e197c04a86e295b
+[2026-12-05 15:17:01] [INFO] Duracion del respaldo: 0.088 s
+[2026-12-05 15:17:01] [INFO] Rotacion: 0 respaldo(s) con mas de 7 dias eliminados
+[2026-12-05 15:17:01] [INFO] Respaldos disponibles: 2
+[2026-12-05 15:17:01] [INFO] ==== Fin de respaldo ====
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ ls -lh ~/natuclean_backups/
+total 28K
+drwxr-xr-x 2 root root 4.0K Dec  5 15:16 logs
+-rw------- 1 root root 3.1K Dec  5 15:16 natuclean_20261205_151644_inicial.sql.gz
+-rw------- 1 root root  184 Dec  5 15:16 natuclean_20261205_151644_inicial.sql.gz.manifest
+-rw------- 1 root root   65 Dec  5 15:16 natuclean_20261205_151644_inicial.sql.gz.sha256
+-rw------- 1 root root 3.1K Dec  5 15:17 natuclean_20261205_151701.sql.gz
+-rw------- 1 root root  176 Dec  5 15:17 natuclean_20261205_151701.sql.gz.manifest
+-rw------- 1 root root   65 Dec  5 15:17 natuclean_20261205_151701.sql.gz.sha256
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ cat "$(ls -t ~/natuclean_backups/*.manifest | head -1)"
+# respaldo: natuclean_20261205_151701.sql.gz
+# fecha: 2026-12-05 15:17:01
+# base: natuclean
+tbl_categorias 5
+tbl_detalles_pedido 6
+tbl_pedidos 4
+tbl_productos 9
+tbl_usuarios 7
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ crontab -r   # se detiene la tarea de demo para controlar el escenario
+

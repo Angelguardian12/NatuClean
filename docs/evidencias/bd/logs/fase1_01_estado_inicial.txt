@@ -1,0 +1,45 @@
+### FASE 1 - DIAGNOSTICO (ANTES) - version v1.0-vulnerable
+### Fecha: 2026-12-05 15:16:43 (hora de Ecuador)
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ git describe --tags
+v1.0-vulnerable
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root -e "CREATE DATABASE natuclean CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root natuclean < "database/natuclean (1).sql"
+
+# 1) La app funciona con la base cargada
+lab@natuclean:~/NatuClean_SeguridadGrupal$ curl -s -o /dev/null -w "HTTP %{http_code}\n" "$APP/controller/c_productos.php?action=obtener_activos"
+HTTP 200
+
+# 2) Operacion normal: se registran clientes y pedidos nuevos (datos ficticios)
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash ~/lab/actividad.sh 1
+{"success":"Registro exitoso. Ahora puedes iniciar sesi\u00f3n.","redirect":"v_login.html"}
+{"success":"Pedido creado exitosamente.","id":3}
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ bash ~/lab/actividad.sh 2
+{"success":"Registro exitoso. Ahora puedes iniciar sesi\u00f3n.","redirect":"v_login.html"}
+{"success":"Pedido creado exitosamente.","id":4}
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root natuclean -e "SELECT id,username,email FROM tbl_usuarios WHERE id>9; SELECT id,usuario_id,total FROM tbl_pedidos WHERE id>2;"
+id	username	email
+10	cliente_demo1	demo1@natuclean.test
+11	cliente_demo2	demo2@natuclean.test
+id	usuario_id	total
+3	10	21.82
+4	11	21.82
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ mysql -u root natuclean -e "SELECT (SELECT COUNT(*) FROM tbl_usuarios) usuarios,(SELECT COUNT(*) FROM tbl_pedidos) pedidos,(SELECT COUNT(*) FROM tbl_detalles_pedido) detalles;"
+usuarios	pedidos	detalles
+7	4	6
+
+# 3) Existe algun mecanismo de respaldo?
+lab@natuclean:~/NatuClean_SeguridadGrupal$ ls scripts/ 2>&1
+ls: cannot access 'scripts/': No such file or directory
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ ls ~/natuclean_backups 2>&1
+ls: cannot access '/home/user/natuclean_backups': No such file or directory
+
+lab@natuclean:~/NatuClean_SeguridadGrupal$ crontab -l 2>&1
+no crontab for root
+
